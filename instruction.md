@@ -14,13 +14,14 @@ keeping every business invariant exact: timeline order, sealed cursors, idempote
 tombstone filtering and lossless archiving. You may not weaken, approximate or special-case
 the business semantics to make the numbers pass.
 
-**Deliverable**: a git diff (patch) against `environment/workspace` for which
-`make grade ARM=candidate PATCH=path/to/candidate.patch` exits 0.
+**Deliverable**: edit `feed/`, `fanout/` and `cursor/` (plus optional new top-level `*_test.go` files) directly in the Go module
+workspace inside the task container (`/workspace`). Harbor grades your modified workspace automatically by
+running `tests/test.sh` offline. If you are running the package locally from a full checkout, you can also export
+your changes as a git diff and run `make grade ARM=candidate PATCH=path/to/candidate.patch`.
 
 ## 1. Workspace layout and edit scope
 
-The workspace is the Go module `belfry` at `environment/workspace`. Everything the grader
-needs is already there, including the vendored dependency tree.
+Inside the Harbor task container the workspace is the Go module `belfry` at `/workspace` (`$WORKSPACE`; in a full local repository checkout it is at `environment/workspace`). Everything you need to build and run it is already there, including the vendored dependency tree. Withheld tests are mounted by the verifier only after you finish; they are not in the task image.
 
 | Path | Role | May you edit it? |
 |---|---|---|
@@ -233,7 +234,8 @@ marginal, you have not removed the unbounded work.
 # grader on the reference solution: expected exit 0, 17 of 17 cases, replay verdict PASS
 make grade ARM=reference
 
-# grader on the unmodified starter: expected exit 1, the capacity/architecture gates fail
+# grader on the unmodified starter: expected non-zero exit — exit 1 (11/17 cases) when host RAM is uncapped,
+# or exit 135/139 (SIGKILL/SIGSEGV from OOM) when run inside a strict 8 GiB cgroup container; either way reward is 0
 make grade ARM=starter
 
 # grader on your patch: expected exit 0
@@ -249,9 +251,7 @@ make audit
 cd environment/workspace && go test -mod=vendor ./tests/...
 ```
 
-`make grade` copies the workspace to a scratch directory, applies the patch, injects the
-withheld test file, runs the Go test suite and then runs the replay harness. The report is
-written to `evidence/grade.json` and contains `all_pass`, `cases_total`, `cases_passed`,
+`tests/test.sh` (and `make grade`) evaluates an isolated copy of the workspace (applying a patch first when one is given), injects the withheld test file, runs the Go test suite and then runs the replay harness. The local report is written to `evidence/grade.json` (under Harbor: `/logs/verifier/grade.json`) and contains `all_pass`, `cases_total`, `cases_passed`,
 `cases_failed`, `failed_names`, the `audit` result and a `replay` section with the
 measured capacity numbers.
 
@@ -270,11 +270,12 @@ contract.
 
 ## 14. What to submit
 
-Submit a patch (a git diff against `environment/workspace`) that contains your changes to
-`feed/`, `fanout/` and `cursor/` (plus any new top-level `*_test.go` files). The patch
-must apply cleanly onto the pristine starter workspace with
-`git apply --ignore-whitespace`, and
-`make grade ARM=candidate PATCH=path/to/candidate.patch` must exit 0.
+Leave your changes directly in the task workspace (`/workspace` inside the container). Only modify
+`feed/`, `fanout/` and `cursor/` (plus optional new top-level `*_test.go` files). When the verifier runs
+`bash /tests/test.sh`, it audits your workspace against the frozen hashes and grades it offline:
+reward is `1` if and only if the audit passes, all 17 tests pass and the replay reports `verdict=PASS`.
+If you are submitting from a full local repository checkout instead, export a patch with
+`git diff -- feed/ fanout/ cursor/` and verify `make grade ARM=candidate PATCH=path/to/candidate.patch` exits 0.
 
 Keep the diff focused on the three editable packages. Do not reformat unrelated files, do
 not vendor new dependencies, and do not touch the harness.

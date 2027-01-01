@@ -7,7 +7,7 @@ Each mutant patch is composed of:
      that injects exactly ONE fault.
 Applying the combined patch to the shipped starter therefore yields a workspace
 that differs from the all-green reference by exactly the single injected fault.
-Every mutant is graded with scripts/grade.py (smoke + withheld tests + replay) and
+Every mutant is graded with tests/grader/grade.py (smoke + withheld tests + replay, wrapped by scripts/grade.py) and
 checked against its EXPECTED_KILL table: expected failing test cases and expected
 assertion substrings, both evaluated relative to the all-green reference run.
 
@@ -154,7 +154,7 @@ def main():
     muts = build_mutants()
     for pid, desc, files in muts:
         patch_path = MUT_DIR / f'{pid}.patch'
-        patch_path.write_text(make_patch(files), encoding='utf-8')
+        patch_path.write_text(make_patch(files), encoding='utf-8', newline='\n')
         out_json = MUT_DIR / f'{pid}-grade.json'
         print(f'[mutants] running {pid}: {desc}', flush=True)
         g = grade_mod.grade("candidate", str(patch_path), str(out_json))

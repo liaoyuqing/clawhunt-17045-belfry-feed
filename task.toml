@@ -1,43 +1,33 @@
-version = "1.0"
+schema_version = "1.4"
 
 [task]
-name = "belfry-feed-capacity"
-title = "Belfry social timeline: follow-feed fanout and storage capacity engineering"
-category = "backend"
-difficulty = "expert"
-task_type = "performance-and-capacity-engineering"
-domain = "social-content"
-instruction = "instruction.md"
-tags = ["capacity-engineering", "feed-fanout", "go", "postgresql", "redis", "kafka", "cursor-pagination"]
-
-[environment]
-build = "Dockerfile"
-cpus = 4
-memory_mb = 8192
-storage_mb = 8192
-network = false
-runtime = "golang:1.24.2-bookworm"
-
-[agent]
-timeout_sec = 21600
-workspace = "/task/environment/workspace"
-
-[verifier]
-command = "python3 scripts/grade.py --arm candidate --out evidence/grade.json"
-timeout_sec = 600
-note = "Grades the candidate workspace in place (environment/workspace) offline. Passes only when all 17 test cases (5 smoke + 12 hidden) pass and the shared replay sequence reports verdict=PASS. Exit code is 0 on pass and 1 on fail."
-score_field = "all_pass"
-pass_score = 1
+name = "ironforge/belfry-feed-capacity"
+description = "Belfry social timeline: follow-feed fanout and storage capacity engineering in Go."
+authors = [{ name = "IronForge" }]
+keywords = ["go", "capacity-engineering", "feed-fanout", "cursor-pagination", "postgresql", "redis", "kafka"]
 
 [metadata]
-license = "Code/tests MIT, text and synthetic data CC BY 4.0 (licenses/LICENSE-MIT.txt, licenses/LICENSE-CC-BY-4.0.txt)"
-ai_grant = "Permitted for AI model training, evaluation, rewriting and redistribution"
-synthetic_data = true
-provenance = "licenses/PROVENANCE.md"
-rubric = "rubric/rubric.yaml"
-milestones = "milestones.yaml"
-blocking = "blocking.yaml"
+category = "backend"
+difficulty = "expert"
+domain = "social-content"
+task_kind = "performance-and-capacity-engineering"
+license = "MIT for code and tests; CC BY 4.0 for text and synthetic data"
 go_version = "1.24.2"
 postgres_version = "16.3"
 redis_version = "7.2.4"
 kafka_version = "3.8.0"
+synthetic_data = true
+provenance = "licenses/PROVENANCE.md"
+
+[agent]
+timeout_sec = 7200.0
+
+[verifier]
+timeout_sec = 1200.0
+
+[environment]
+build_timeout_sec = 1200.0
+cpus = 4
+memory_mb = 8192
+storage_mb = 10240
+network_mode = "no-network"

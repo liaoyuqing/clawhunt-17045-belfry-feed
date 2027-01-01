@@ -1,7 +1,0 @@
-{
-  "files": {
-    "tests/hidden_test.go": "699604667f182dfb5619f2f2ea147c8f520d64ded9de45b4fcff2fcbdb3a70f4",
-    "scripts/grade.py": "3ab0531476b9cf6634aa3dacd42674c5c24af736e8fe3431903af659b7384721",
-    "scripts/audit.py": "6c79f7ff50231978c8a2280cf87bbb35c98749f295565f620f747349182b429b"
-  }
-}

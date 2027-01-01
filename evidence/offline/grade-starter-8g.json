@@ -1,0 +1,118 @@
+{
+  "arm": "starter",
+  "patch": null,
+  "patch_sha256": null,
+  "exit_code": 1,
+  "all_pass": false,
+  "wall_seconds": 94.168,
+  "cases_total": 13,
+  "cases_passed": 10,
+  "cases_failed": 3,
+  "cases_ignored": 0,
+  "cases": [
+    {
+      "name": "TestHiddenArchiveColdTierBoundedRecallAndCorrectness",
+      "status": "fail",
+      "ok": false
+    },
+    {
+      "name": "TestHiddenCompositeKeyUserAndBucketIsolation",
+      "status": "pass",
+      "ok": true
+    },
+    {
+      "name": "TestHiddenCursorTripleSealedAndWholePageConsistent",
+      "status": "pass",
+      "ok": true
+    },
+    {
+      "name": "TestHiddenHeadWriteOnlyAuthorOutbox",
+      "status": "fail",
+      "ok": false
+    },
+    {
+      "name": "TestHiddenHotCacheFirstPageOnlyTTLAndUserCursorKey",
+      "status": "fail",
+      "ok": false
+    },
+    {
+      "name": "TestHiddenNormalPushBatchLimitAndIdempotent",
+      "status": "pass",
+      "ok": true
+    },
+    {
+      "name": "TestHiddenOutboxMergeOrderAndCursorNoRepeat",
+      "status": "pass",
+      "ok": true
+    },
+    {
+      "name": "TestHiddenTimelineExactOrderAndCursor100Pages",
+      "status": "pass",
+      "ok": true
+    },
+    {
+      "name": "TestHiddenTombstoneFiltersInboxAndOutboxAndCachedPages",
+      "status": "pass",
+      "ok": true
+    },
+    {
+      "name": "TestSmokeCursorRoundTrip",
+      "status": "pass",
+      "ok": true
+    },
+    {
+      "name": "TestSmokeFollowAndNormalPush",
+      "status": "pass",
+      "ok": true
+    },
+    {
+      "name": "TestSmokeSweepArchive",
+      "status": "pass",
+      "ok": true
+    },
+    {
+      "name": "TestSmokeUnfollowerSeesNothing",
+      "status": "pass",
+      "ok": true
+    }
+  ],
+  "failed_names": [
+    "TestHiddenArchiveColdTierBoundedRecallAndCorrectness",
+    "TestHiddenHeadWriteOnlyAuthorOutbox",
+    "TestHiddenHotCacheFirstPageOnlyTTLAndUserCursorKey"
+  ],
+  "audit": null,
+  "replay": {
+    "exit_code": -9,
+    "verdict": "ERROR",
+    "stderr_tail": ""
+  },
+  "case_groups": {
+    "functional_correctness": {
+      "total": 10,
+      "passed": 10,
+      "failed": 0,
+      "all_pass": true,
+      "failed_names": []
+    },
+    "architecture_and_capacity_gates": {
+      "total": 3,
+      "passed": 0,
+      "failed": 3,
+      "all_pass": false,
+      "failed_names": [
+        "TestHiddenArchiveColdTierBoundedRecallAndCorrectness",
+        "TestHiddenHeadWriteOnlyAuthorOutbox",
+        "TestHiddenHotCacheFirstPageOnlyTTLAndUserCursorKey"
+      ]
+    }
+  },
+  "go_test_exit_code": 1,
+  "go_test_wall_seconds": 48.21,
+  "failure_assertions": [
+    "{\"Time\":\"2027-01-01T16:09:55.299534541Z\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenHeadWriteOnlyAuthorOutbox\",\"Output\":\"    hidden_test.go:92: head post wrote 10050 inbox rows; must write 0 to follower inbox\\n\"}",
+    "{\"Time\":\"2027-01-01T16:09:55.387467851Z\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenHotCacheFirstPageOnlyTTLAndUserCursorKey\",\"Output\":\"    hidden_test.go:380: first page was not served from cache on second read within TTL (reads went 2 -\\u003e 4)\\n\"}",
+    "{\"Time\":\"2027-01-01T16:09:55.387914454Z\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenArchiveColdTierBoundedRecallAndCorrectness\",\"Output\":\"    hidden_test.go:478: archive full-load or unbounded recall detected: archive_loaded=884 unbounded=8\\n\"}"
+  ],
+  "raw_tail": "ndCachedPages\",\"Output\":\"--- PASS: TestHiddenTombstoneFiltersInboxAndOutboxAndCachedPages (0.02s)\\n\"}\n{\"Time\":\"2027-01-01T16:09:55.387377508Z\",\"Action\":\"pass\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenTombstoneFiltersInboxAndOutboxAndCachedPages\",\"Elapsed\":0.02}\n{\"Time\":\"2027-01-01T16:09:55.387385057Z\",\"Action\":\"run\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenHotCacheFirstPageOnlyTTLAndUserCursorKey\"}\n{\"Time\":\"2027-01-01T16:09:55.387387519Z\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenHotCacheFirstPageOnlyTTLAndUserCursorKey\",\"Output\":\"=== RUN   TestHiddenHotCacheFirstPageOnlyTTLAndUserCursorKey\\n\"}\n{\"Time\":\"2027-01-01T16:09:55.387467851Z\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenHotCacheFirstPageOnlyTTLAndUserCursorKey\",\"Output\":\"    hidden_test.go:380: first page was not served from cache on second read within TTL (reads went 2 -\\u003e 4)\\n\"}\n{\"Time\":\"2027-01-01T16:09:55.387484005Z\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenHotCacheFirstPageOnlyTTLAndUserCursorKey\",\"Output\":\"--- FAIL: TestHiddenHotCacheFirstPageOnlyTTLAndUserCursorKey (0.00s)\\n\"}\n{\"Time\":\"2027-01-01T16:09:55.387541573Z\",\"Action\":\"fail\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenHotCacheFirstPageOnlyTTLAndUserCursorKey\",\"Elapsed\":0}\n{\"Time\":\"2027-01-01T16:09:55.387573462Z\",\"Action\":\"run\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenArchiveColdTierBoundedRecallAndCorrectness\"}\n{\"Time\":\"2027-01-01T16:09:55.387576903Z\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenArchiveColdTierBoundedRecallAndCorrectness\",\"Output\":\"=== RUN   TestHiddenArchiveColdTierBoundedRecallAndCorrectness\\n\"}\n{\"Time\":\"2027-01-01T16:09:55.387914454Z\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenArchiveColdTierBoundedRecallAndCorrectness\",\"Output\":\"    hidden_test.go:478: archive full-load or unbounded recall detected: archive_loaded=884 unbounded=8\\n\"}\n{\"Time\":\"2027-01-01T16:09:55.387964021Z\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenArchiveColdTierBoundedRecallAndCorrectness\",\"Output\":\"--- FAIL: TestHiddenArchiveColdTierBoundedRecallAndCorrectness (0.00s)\\n\"}\n{\"Time\":\"2027-01-01T16:09:55.387969185Z\",\"Action\":\"fail\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenArchiveColdTierBoundedRecallAndCorrectness\",\"Elapsed\":0}\n{\"Time\":\"2027-01-01T16:09:55.387974825Z\",\"Action\":\"run\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenCapacityQPSP99BoundedReads\"}\n{\"Time\":\"2027-01-01T16:09:55.387976689Z\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenCapacityQPSP99BoundedReads\",\"Output\":\"=== RUN   TestHiddenCapacityQPSP99BoundedReads\\n\"}\n{\"Time\":\"2027-01-01T16:10:11.536191928Z\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenCapacityQPSP99BoundedReads\",\"Output\":\"signal: killed\\n\"}\n{\"Time\":\"2027-01-01T16:10:11.536278346Z\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Output\":\"FAIL\\tbelfry/tests\\t32.492s\\n\"}\n{\"Time\":\"2027-01-01T16:10:11.536295353Z\",\"Action\":\"fail\",\"Package\":\"belfry/tests\",\"Elapsed\":32.493}\n\n"
+}

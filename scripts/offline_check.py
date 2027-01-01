@@ -85,7 +85,7 @@ def main():
         "command": "make grade ARM=starter (8 GiB cgroup)", "network": "none", "cpus": 4, "memory": "8g",
         "exit_code": rc3, "expected": "non-zero (starter exceeds 8 GiB RAM and is OOM-killed before writing grade json)",
         "wall_seconds": dt3, "log": log3, "ok": starter_oom_ok,
-        "note": "Exit 139/137 without grade JSON = OOM termination under 8 GiB cgroup; see unconstrained run below for per-case assertions.",
+        "note": "Non-zero exit (non-green grade JSON with child RLIMIT_AS guard, or 137/139 if unguarded) under 8 GiB cgroup; Harbor tests/test.sh always fails closed to reward=0.",
     })
 
     rc4, dt4, _, log4 = docker_run(

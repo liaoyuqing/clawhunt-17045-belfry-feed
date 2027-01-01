@@ -16,7 +16,7 @@
       "memory": "8g",
       "exit_code": 0,
       "expected_exit_code": 0,
-      "wall_seconds": 30.953,
+      "wall_seconds": 28.703,
       "log": "evidence/offline/smoke.log",
       "ok": true
     },
@@ -30,12 +30,12 @@
       "image": "golang:1.24.2-bookworm",
       "exit_code": 0,
       "expected_exit_code": 0,
-      "wall_seconds": 44.86,
+      "wall_seconds": 40.532,
       "cases_passed": 17,
       "cases_total": 17,
       "replay_verdict": "PASS",
-      "achieved_qps": 17180.928128996882,
-      "p99_ms": 14.654412,
+      "achieved_qps": 18498.376729696287,
+      "p99_ms": 13.484694,
       "memory_peak_mib": 289.6201934814453,
       "log": "evidence/offline/grade-reference.log",
       "grade_json": "evidence/offline/grade-reference.json",
@@ -48,12 +48,12 @@
       "network": "none",
       "cpus": 4,
       "memory": "8g",
-      "exit_code": 135,
+      "exit_code": 1,
       "expected": "non-zero (starter exceeds 8 GiB RAM and is OOM-killed before writing grade json)",
-      "wall_seconds": 93.422,
+      "wall_seconds": 95.078,
       "log": "evidence/offline/grade-starter-8g.log",
       "ok": true,
-      "note": "Exit 139/137 without grade JSON = OOM termination under 8 GiB cgroup; see unconstrained run below for per-case assertions."
+      "note": "Non-zero exit (non-green grade JSON with child RLIMIT_AS guard, or 137/139 if unguarded) under 8 GiB cgroup; Harbor tests/test.sh always fails closed to reward=0."
     },
     {
       "check": "grade_starter_offline_container_uncapped_ram",
@@ -64,7 +64,7 @@
       "memory": "uncapped",
       "exit_code": 1,
       "expected_exit_code": 1,
-      "wall_seconds": 101.625,
+      "wall_seconds": 93.156,
       "cases_passed": 11,
       "cases_total": 17,
       "failed_names": [
@@ -76,9 +76,9 @@
         "TestHiddenReadBudgetAndReadLimitNeverZero"
       ],
       "replay_verdict": "FAIL",
-      "achieved_qps": 9.54919687082511,
-      "p99_ms": 6682.550564,
-      "memory_peak_mib": 9919.096130371094,
+      "achieved_qps": 10.75478137738307,
+      "p99_ms": 5927.783542,
+      "memory_peak_mib": 10390.312057495117,
       "log": "evidence/offline/grade-starter.log",
       "grade_json": "evidence/offline/grade-starter.json",
       "ok": true

@@ -1,0 +1,160 @@
+{
+  "arm": "candidate",
+  "patch": "in-place: /workspace",
+  "patch_sha256": null,
+  "exit_code": 1,
+  "all_pass": false,
+  "wall_seconds": 60.268,
+  "cases_total": 13,
+  "cases_passed": 10,
+  "cases_failed": 3,
+  "cases_ignored": 0,
+  "cases": [
+    {
+      "name": "TestHiddenArchiveColdTierBoundedRecallAndCorrectness",
+      "status": "fail",
+      "ok": false
+    },
+    {
+      "name": "TestHiddenCompositeKeyUserAndBucketIsolation",
+      "status": "pass",
+      "ok": true
+    },
+    {
+      "name": "TestHiddenCursorTripleSealedAndWholePageConsistent",
+      "status": "pass",
+      "ok": true
+    },
+    {
+      "name": "TestHiddenHeadWriteOnlyAuthorOutbox",
+      "status": "fail",
+      "ok": false
+    },
+    {
+      "name": "TestHiddenHotCacheFirstPageOnlyTTLAndUserCursorKey",
+      "status": "fail",
+      "ok": false
+    },
+    {
+      "name": "TestHiddenNormalPushBatchLimitAndIdempotent",
+      "status": "pass",
+      "ok": true
+    },
+    {
+      "name": "TestHiddenOutboxMergeOrderAndCursorNoRepeat",
+      "status": "pass",
+      "ok": true
+    },
+    {
+      "name": "TestHiddenTimelineExactOrderAndCursor100Pages",
+      "status": "pass",
+      "ok": true
+    },
+    {
+      "name": "TestHiddenTombstoneFiltersInboxAndOutboxAndCachedPages",
+      "status": "pass",
+      "ok": true
+    },
+    {
+      "name": "TestSmokeCursorRoundTrip",
+      "status": "pass",
+      "ok": true
+    },
+    {
+      "name": "TestSmokeFollowAndNormalPush",
+      "status": "pass",
+      "ok": true
+    },
+    {
+      "name": "TestSmokeSweepArchive",
+      "status": "pass",
+      "ok": true
+    },
+    {
+      "name": "TestSmokeUnfollowerSeesNothing",
+      "status": "pass",
+      "ok": true
+    }
+  ],
+  "failed_names": [
+    "TestHiddenArchiveColdTierBoundedRecallAndCorrectness",
+    "TestHiddenHeadWriteOnlyAuthorOutbox",
+    "TestHiddenHotCacheFirstPageOnlyTTLAndUserCursorKey"
+  ],
+  "audit": {
+    "pass": true,
+    "score": 100,
+    "violations": [],
+    "workspace": "/tmp/belfry-grade-candidate-wpalkfet/workspace"
+  },
+  "replay": {
+    "exit_code": 2,
+    "verdict": "ERROR",
+    "stderr_tail": "nc3(0x3f)\n\t/tmp/belfry-grade-candidate-wpalkfet/workspace/cmd/belfry/main.go:376 +0x265 fp=0xc008397fc8 sp=0xc008395e20 pc=0x744385\nmain.main.gowrap2()\n\t/tmp/belfry-grade-candidate-wpalkfet/workspace/cmd/belfry/main.go:389 +0x24 fp=0xc008397fe0 sp=0xc008397fc8 pc=0x7440e4\nruntime.goexit({})\n\t/usr/local/go/src/runtime/asm_amd64.s:1700 +0x1 fp=0xc008397fe8 sp=0xc008397fe0 pc=0x4771e1\ncreated by main.main in goroutine 1\n\t/tmp/belfry-grade-candidate-wpalkfet/workspace/cmd/belfry/main.go:365 +0x12cb\n"
+  },
+  "case_groups": {
+    "functional_correctness": {
+      "total": 10,
+      "passed": 10,
+      "failed": 0,
+      "all_pass": true,
+      "failed_names": []
+    },
+    "architecture_and_capacity_gates": {
+      "total": 3,
+      "passed": 0,
+      "failed": 3,
+      "all_pass": false,
+      "failed_names": [
+        "TestHiddenArchiveColdTierBoundedRecallAndCorrectness",
+        "TestHiddenHeadWriteOnlyAuthorOutbox",
+        "TestHiddenHotCacheFirstPageOnlyTTLAndUserCursorKey"
+      ]
+    }
+  },
+  "go_test_exit_code": 1,
+  "go_test_wall_seconds": 31.695,
+  "failure_assertions": [
+    "{\"Time\":\"2027-01-01T16:07:05.271949033Z\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenHeadWriteOnlyAuthorOutbox\",\"Output\":\"    hidden_test.go:92: head post wrote 10050 inbox rows; must write 0 to follower inbox\\n\"}",
+    "{\"Time\":\"2027-01-01T16:07:05.36886329Z\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenHotCacheFirstPageOnlyTTLAndUserCursorKey\",\"Output\":\"    hidden_test.go:380: first page was not served from cache on second read within TTL (reads went 2 -\\u003e 4)\\n\"}",
+    "{\"Time\":\"2027-01-01T16:07:05.369520414Z\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenArchiveColdTierBoundedRecallAndCorrectness\",\"Output\":\"    hidden_test.go:478: archive full-load or unbounded recall detected: archive_loaded=884 unbounded=8\\n\"}",
+    "{\"Time\":\"2027-01-01T16:07:12.89647479Z\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenCapacityQPSP99BoundedReads\",\"Output\":\"\\t/usr/local/go/src/runtime/panic.go:1101 +0x48 fp=0xc01a14f958 sp=0xc01a14f928 pc=0x4727e8\\n\"}",
+    "{\"Time\":\"2027-01-01T16:07:12.896480355Z\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenCapacityQPSP99BoundedReads\",\"Output\":\"\\t/usr/local/go/src/runtime/mcache.go:237 +0x17c fp=0xc01a14f9a8 sp=0xc01a14f958 pc=0x417dbc\\n\"}",
+    "{\"Time\":\"2027-01-01T16:07:12.896484899Z\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenCapacityQPSP99BoundedReads\",\"Output\":\"\\t/usr/local/go/src/runtime/malloc.go:1540 +0x79 fp=0xc01a14fa08 sp=0xc01a14f9a8 pc=0x414f79\\n\"}",
+    "{\"Time\":\"2027-01-01T16:07:12.896488746Z\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenCapacityQPSP99BoundedReads\",\"Output\":\"\\t/usr/local/go/src/runtime/malloc.go:1063 +0xc5 fp=0xc01a14fa38 sp=0xc01a14fa08 pc=0x4709c5\\n\"}",
+    "{\"Time\":\"2027-01-01T16:07:12.896500804Z\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenCapacityQPSP99BoundedReads\",\"Output\":\"\\t/usr/local/go/src/runtime/slice.go:264 +0x5c9 fp=0xc01a14faa8 sp=0xc01a14fa38 pc=0x474a49\\n\"}",
+    "{\"Time\":\"2027-01-01T16:07:12.896508257Z\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenCapacityQPSP99BoundedReads\",\"Output\":\"\\t/tmp/belfry-grade-candidate-wpalkfet/workspace/store/mem.go:310 +0x2c5 fp=0xc01a14fc20 sp=0xc01a14faa8 pc=0x5758a5\\n\"}",
+    "{\"Time\":\"2027-01-01T16:07:12.896512118Z\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenCapacityQPSP99BoundedReads\",\"Output\":\"\\t/tmp/belfry-grade-candidate-wpalkfet/workspace/feed/feed.go:81 +0xd3 fp=0xc01a14fe38 sp=0xc01a14fc20 pc=0x576b33\\n\"}",
+    "{\"Time\":\"2027-01-01T16:07:12.896515866Z\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenCapacityQPSP99BoundedReads\",\"Output\":\"\\t/tmp/belfry-grade-candidate-wpalkfet/workspace/tests/hidden_test.go:536 +0x225 fp=0xc01a153fc8 sp=0xc01a14fe38 pc=0x57fc45\\n\"}",
+    "{\"Time\":\"2027-01-01T16:07:12.896523053Z\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenCapacityQPSP99BoundedReads\",\"Output\":\"\\t/tmp/belfry-grade-candidate-wpalkfet/workspace/tests/hidden_test.go:547 +0x24 fp=0xc01a153fe0 sp=0xc01a153fc8 pc=0x57f9e4\\n\"}",
+    "{\"Time\":\"2027-01-01T16:07:12.896531292Z\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenCapacityQPSP99BoundedReads\",\"Output\":\"\\t/tmp/belfry-grade-candidate-wpalkfet/workspace/tests/hidden_test.go:526 +0x5c5\\n\"}",
+    "{\"Time\":\"2027-01-01T16:07:12.896539777Z\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenCapacityQPSP99BoundedReads\",\"Output\":\"\\t/usr/local/go/src/runtime/proc.go:435 +0xce fp=0xc000070998 sp=0xc000070978 pc=0x47290e\\n\"}",
+    "{\"Time\":\"2027-01-01T16:07:12.896543962Z\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenCapacityQPSP99BoundedReads\",\"Output\":\"\\t/usr/local/go/src/runtime/chan.go:664 +0x445 fp=0xc000070a10 sp=0xc000070998 pc=0x40d665\\n\"}",
+    "{\"Time\":\"2027-01-01T16:07:12.896547459Z\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenCapacityQPSP99BoundedReads\",\"Output\":\"\\t/usr/local/go/src/runtime/chan.go:506 +0x12 fp=0xc000070a38 sp=0xc000070a10 pc=0x40d212\\n\"}",
+    "{\"Time\":\"2027-01-01T16:07:12.896551106Z\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenCapacityQPSP99BoundedReads\",\"Output\":\"\\t/usr/local/go/src/testing/testing.go:1859 +0x431 fp=0xc000070b10 sp=0xc000070a38 pc=0x4ed271\\n\"}",
+    "{\"Time\":\"2027-01-01T16:07:12.896554778Z\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenCapacityQPSP99BoundedReads\",\"Output\":\"\\t/usr/local/go/src/testing/testing.go:2279 +0x37 fp=0xc000070b50 sp=0xc000070b10 pc=0x4ef577\\n\"}",
+    "{\"Time\":\"2027-01-01T16:07:12.896562138Z\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenCapacityQPSP99BoundedReads\",\"Output\":\"\\t/usr/local/go/src/testing/testing.go:1792 +0xf4 fp=0xc000070ba0 sp=0xc000070b50 pc=0x4ec354\\n\"}",
+    "{\"Time\":\"2027-01-01T16:07:12.896577781Z\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenCapacityQPSP99BoundedReads\",\"Output\":\"\\t/usr/local/go/src/testing/testing.go:2277 +0x4b4 fp=0xc000070ca0 sp=0xc000070ba0 pc=0x4ef454\\n\"}",
+    "{\"Time\":\"2027-01-01T16:07:12.896581424Z\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenCapacityQPSP99BoundedReads\",\"Output\":\"\\t/usr/local/go/src/testing/testing.go:2142 +0x64a fp=0xc000070ed0 sp=0xc000070ca0 pc=0x4ede0a\\n\"}",
+    "{\"Time\":\"2027-01-01T16:07:12.896585211Z\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenCapacityQPSP99BoundedReads\",\"Output\":\"\\t_testmain.go:79 +0x9b fp=0xc000070f50 sp=0xc000070ed0 pc=0x580d7b\\n\"}",
+    "{\"Time\":\"2027-01-01T16:07:12.896588793Z\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenCapacityQPSP99BoundedReads\",\"Output\":\"\\t/usr/local/go/src/runtime/proc.go:283 +0x28b fp=0xc000070fe0 sp=0xc000070f50 pc=0x43f0cb\\n\"}",
+    "{\"Time\":\"2027-01-01T16:07:12.896600924Z\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenCapacityQPSP99BoundedReads\",\"Output\":\"\\t/usr/local/go/src/runtime/proc.go:435 +0xce fp=0xc00003efa8 sp=0xc00003ef88 pc=0x47290e\\n\"}",
+    "{\"Time\":\"2027-01-01T16:07:12.896604392Z\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenCapacityQPSP99BoundedReads\",\"Output\":\"\\t/usr/local/go/src/runtime/proc.go:441\\n\"}",
+    "{\"Time\":\"2027-01-01T16:07:12.896608738Z\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenCapacityQPSP99BoundedReads\",\"Output\":\"\\t/usr/local/go/src/runtime/proc.go:348 +0xb3 fp=0xc00003efe0 sp=0xc00003efa8 pc=0x43f413\\n\"}",
+    "{\"Time\":\"2027-01-01T16:07:12.896618343Z\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenCapacityQPSP99BoundedReads\",\"Output\":\"\\t/usr/local/go/src/runtime/proc.go:336 +0x1a\\n\"}",
+    "{\"Time\":\"2027-01-01T16:07:12.896627434Z\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenCapacityQPSP99BoundedReads\",\"Output\":\"\\t/usr/local/go/src/runtime/proc.go:387 +0x28 fp=0xc00003f780 sp=0xc00003f768 pc=0x43f4c8\\n\"}",
+    "{\"Time\":\"2027-01-01T16:07:12.896631152Z\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenCapacityQPSP99BoundedReads\",\"Output\":\"\\t/usr/local/go/src/runtime/mgcsweep.go:300 +0x14f fp=0xc00003f7c8 sp=0xc00003f780 pc=0x427aaf\\n\"}",
+    "{\"Time\":\"2027-01-01T16:07:12.896635166Z\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenCapacityQPSP99BoundedReads\",\"Output\":\"\\t/usr/local/go/src/runtime/mgc.go:204 +0x25 fp=0xc00003f7e0 sp=0xc00003f7c8 pc=0x41bec5\\n\"}",
+    "{\"Time\":\"2027-01-01T16:07:12.896642423Z\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenCapacityQPSP99BoundedReads\",\"Output\":\"\\t/usr/local/go/src/runtime/mgc.go:204 +0x66\\n\"}",
+    "{\"Time\":\"2027-01-01T16:07:12.896651376Z\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenCapacityQPSP99BoundedReads\",\"Output\":\"\\t/usr/local/go/src/runtime/proc.go:435 +0xce fp=0xc00003ff78 sp=0xc00003ff58 pc=0x47290e\\n\"}",
+    "{\"Time\":\"2027-01-01T16:07:12.896654892Z\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenCapacityQPSP99BoundedReads\",\"Output\":\"\\t/usr/local/go/src/runtime/proc.go:441\\n\"}",
+    "{\"Time\":\"2027-01-01T16:07:12.896659422Z\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenCapacityQPSP99BoundedReads\",\"Output\":\"\\t/usr/local/go/src/runtime/mgcscavenge.go:425 +0x49 fp=0xc00003ffa8 sp=0xc00003ff78 pc=0x4254a9\\n\"}",
+    "{\"Time\":\"2027-01-01T16:07:12.896667601Z\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenCapacityQPSP99BoundedReads\",\"Output\":\"\\t/usr/local/go/src/runtime/mgcscavenge.go:658 +0x59 fp=0xc00003ffc8 sp=0xc00003ffa8 pc=0x425a39\\n\"}",
+    "{\"Time\":\"2027-01-01T16:07:12.896672462Z\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenCapacityQPSP99BoundedReads\",\"Output\":\"\\t/usr/local/go/src/runtime/mgc.go:205 +0x25 fp=0xc00003ffe0 sp=0xc00003ffc8 pc=0x41be65\\n\"}",
+    "{\"Time\":\"2027-01-01T16:07:12.896679681Z\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenCapacityQPSP99BoundedReads\",\"Output\":\"\\t/usr/local/go/src/runtime/mgc.go:205 +0xa5\\n\"}",
+    "{\"Time\":\"2027-01-01T16:07:12.896695373Z\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenCapacityQPSP99BoundedReads\",\"Output\":\"\\t/usr/local/go/src/runtime/proc.go:435 +0xce fp=0xc00003e630 sp=0xc00003e610 pc=0x47290e\\n\"}",
+    "{\"Time\":\"2027-01-01T16:07:12.896699335Z\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenCapacityQPSP99BoundedReads\",\"Output\":\"\\t/usr/local/go/src/runtime/mfinal.go:196 +0x107 fp=0xc00003e7e0 sp=0xc00003e630 pc=0x41ae87\\n\"}",
+    "{\"Time\":\"2027-01-01T16:07:12.896710236Z\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenCapacityQPSP99BoundedReads\",\"Output\":\"\\t/usr/local/go/src/runtime/mfinal.go:166 +0x3d\\n\"}"
+  ],
+  "raw_tail": "8da38 pc=0x474a49\\n\"}\n{\"Time\":\"2027-01-01T16:07:12.903049418Z\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenCapacityQPSP99BoundedReads\",\"Output\":\"belfry/store.(*Mem).InboxScan(0xc00013f680, 0x0, 0x0)\\n\"}\n{\"Time\":\"2027-01-01T16:07:12.903052543Z\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenCapacityQPSP99BoundedReads\",\"Output\":\"\\t/tmp/belfry-grade-candidate-wpalkfet/workspace/store/mem.go:310 +0x2c5 fp=0xc008e8dc20 sp=0xc008e8daa8 pc=0x5758a5\\n\"}\n{\"Time\":\"2027-01-01T16:07:12.903054848Z\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenCapacityQPSP99BoundedReads\",\"Output\":\"belfry/feed.(*Service).Timeline(0xc0034bebe0, 0x4e1f, {0x0?, 0xc2c611ac2bd4fbd2?})\\n\"}\n{\"Time\":\"2027-01-01T16:07:12.903057138Z\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenCapacityQPSP99BoundedReads\",\"Output\":\"\\t/tmp/belfry-grade-candidate-wpalkfet/workspace/feed/feed.go:81 +0xd3 fp=0xc008e8de38 sp=0xc008e8dc20 pc=0x576b33\\n\"}\n{\"Time\":\"2027-01-01T16:07:12.903059305Z\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenCapacityQPSP99BoundedReads\",\"Output\":\"belfry/tests_test.TestHiddenCapacityQPSP99BoundedReads.func2(0x3f)\\n\"}\n{\"Time\":\"2027-01-01T16:07:12.903061594Z\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenCapacityQPSP99BoundedReads\",\"Output\":\"\\t/tmp/belfry-grade-candidate-wpalkfet/workspace/tests/hidden_test.go:536 +0x225 fp=0xc008e91fc8 sp=0xc008e8de38 pc=0x57fc45\\n\"}\n{\"Time\":\"2027-01-01T16:07:12.90306466Z\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenCapacityQPSP99BoundedReads\",\"Output\":\"belfry/tests_test.TestHiddenCapacityQPSP99BoundedReads.gowrap1()\\n\"}\n{\"Time\":\"2027-01-01T16:07:12.903068557Z\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenCapacityQPSP99BoundedReads\",\"Output\":\"\\t/tmp/belfry-grade-candidate-wpalkfet/workspace/tests/hidden_test.go:547 +0x24 fp=0xc008e91fe0 sp=0xc008e91fc8 pc=0x57f9e4\\n\"}\n{\"Time\":\"2027-01-01T16:07:12.903070708Z\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenCapacityQPSP99BoundedReads\",\"Output\":\"runtime.goexit({})\\n\"}\n{\"Time\":\"2027-01-01T16:07:12.903072626Z\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenCapacityQPSP99BoundedReads\",\"Output\":\"\\t/usr/local/go/src/runtime/asm_amd64.s:1700 +0x1 fp=0xc008e91fe8 sp=0xc008e91fe0 pc=0x479ce1\\n\"}\n{\"Time\":\"2027-01-01T16:07:12.903074984Z\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenCapacityQPSP99BoundedReads\",\"Output\":\"created by belfry/tests_test.TestHiddenCapacityQPSP99BoundedReads in goroutine 25\\n\"}\n{\"Time\":\"2027-01-01T16:07:12.90307708Z\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenCapacityQPSP99BoundedReads\",\"Output\":\"\\t/tmp/belfry-grade-candidate-wpalkfet/workspace/tests/hidden_test.go:526 +0x5c5\\n\"}\n{\"Time\":\"2027-01-01T16:07:13.04623517Z\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Output\":\"FAIL\\tbelfry/tests\\t25.643s\\n\"}\n{\"Time\":\"2027-01-01T16:07:13.046288507Z\",\"Action\":\"fail\",\"Package\":\"belfry/tests\",\"Elapsed\":25.644}\n\n"
+}

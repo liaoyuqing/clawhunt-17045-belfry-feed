@@ -1,0 +1,26 @@
+{
+  "arm_empty": {
+    "exit_code": 1,
+    "reward_txt": "0"
+  },
+  "arm_reference": {
+    "exit_code": 0,
+    "reward_txt": "1",
+    "all_pass": true,
+    "cases_passed": 17,
+    "cases_total": 17,
+    "audit_pass": true,
+    "replay": {
+      "exit_code": 0,
+      "verdict": "PASS",
+      "page_order_ok": true,
+      "pages_no_dup": true,
+      "pages_no_missing": true,
+      "achieved_qps": 18034.260733054503,
+      "p99_ms": 13.980197,
+      "memory_peak_mib": 289.8701934814453,
+      "projected_storage_gb": 8.594989776611328,
+      "failures": []
+    }
+  }
+}

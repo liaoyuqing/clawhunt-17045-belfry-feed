@@ -1,15 +1,15 @@
 schema_version: 1
 task: belfry-feed
 passing_rule: >-
-  Binary Harbor pass requires all_pass == true from scripts/grade.py. The weighted
+  Binary Harbor pass requires tests/test.sh writing reward.txt=1 (all_pass == true and audit pass from tests/grader/grade.py). The weighted
   breakdown below documents partial-credit evidence and the mapping to the six
   acceptance criteria; it never overrides a blocking condition in blocking.yaml.
 harbor:
   entry: task.toml
-  verifier_command: "python3 scripts/grade.py --arm candidate --out evidence/grade.json"
-  score_field: all_pass
+  verifier_entry: "tests/test.sh (Harbor mounts tests/ at /tests and runs bash /tests/test.sh)"
+  reward_file: "/logs/verifier/reward.txt"
+  score_field: reward
   pass_threshold: 1
-  partial_score_field: rubric_partial_score
 weights:
   - id: R1-environment-and-reproducibility
     acceptance_criteria: [AC1]
@@ -21,7 +21,9 @@ weights:
     evidence:
       - evidence/offline-check.json
       - evidence/offline/
-      - docker-compose.yml
+      - environment/docker-compose.yml
+      - environment/Dockerfile
+      - tests/test.sh
   - id: R2-reference-pass-and-starter-reject
     acceptance_criteria: [AC2]
     weight: 0.30
@@ -42,13 +44,12 @@ weights:
       - Reference remains 17/17 green in the same run; any survived mutant gives zero score for this group.
       - Per-mutant patches, failing case names and assertion messages stored under mutants/.
     evidence:
-      - evidence/mutants.json
+      - mutants/results.json
       - mutants/F1.patch
       - mutants/F2.patch
       - mutants/F3.patch
       - mutants/F4.patch
       - mutants/F5.patch
-      - mutants/summary.json
   - id: R4-milestones-and-dependency-graph
     acceptance_criteria: [AC4]
     weight: 0.10

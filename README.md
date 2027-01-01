@@ -12,12 +12,13 @@ meet strict capacity and architecture gates without breaking any business invari
 | Path | Purpose |
 |---|---|
 | `instruction.md` | Agent-facing task statement (no reference solution leakage) |
-| `task.toml`, `Dockerfile` | Harbor task definition: Go 1.24.2, 4 CPU / 8 GiB, network disabled |
+| `task.toml`, `environment/Dockerfile` | Standard Harbor task definition (`schema_version = "1.4"`, `network_mode = "no-network"`, 4 CPU / 8 GiB). Built ONLY from `environment/` and contains ONLY the starter workspace (no hidden tests, no `solution/`) |
 | `environment/workspace/` | Starter Go module `belfry` (`feed/`, `fanout/`, `cursor/`, `model/`, `store/`, `seed/`, `ledger/`, `cmd/belfry/`), offline `vendor/` |
 | `environment/docker-compose.yml` | Legacy middleware stack: PostgreSQL 16.3, Redis 7.2.4, Kafka 3.8.0 (KRaft) |
 | `environment/gates/` | Milestone checkpoint tests and the WAL crash-replay worker |
-| `solution/reference.patch` | Reference solution patch (`git apply` onto `environment/workspace`) |
-| `tests/hidden_test.go` | Withheld hidden test suite (12 cases, injected by `scripts/grade.py`) |
+| `solution/reference.patch`, `solution/solve.sh` | Reference solution; Harbor mounts `solution/` at `/solution` for the oracle run and executes `solve.sh` |
+| `tests/test.sh`, `tests/grade_from_tests.py` | Harbor verifier entrypoint. Harbor mounts `tests/` at `/tests`, runs `bash /tests/test.sh`, and reads `/logs/verifier/reward.txt` (`1` or `0`) |
+| `tests/grader/` | Self-contained grading bundle: `grade.py`, `audit.py`, `hidden_test.go` (12 withheld cases), `frozen-hashes.json`, `grader-hashes.json`. `scripts/grade.py` and `scripts/audit.py` are thin wrappers calling the same code |
 | `rubric/rubric.yaml` | Scoring rubric across correctness, capacity, code quality and compliance |
 | `blocking.yaml` | Mechanically checkable blocking rules (B1-B10) |
 | `milestones.yaml`, `docs/fanout.mmd` | Milestone breakdown (M0-M5), DAG and checkpoint gates |
@@ -30,7 +31,7 @@ meet strict capacity and architecture gates without breaking any business invari
 - **Language and toolchain**: Go 1.24.2, module mode `vendor/` (`GOPROXY=off`, `GOFLAGS=-mod=vendor`, `GOSUMDB=off`). All third-party Go modules (`github.com/lib/pq`, `github.com/redis/go-redis/v9`, `github.com/segmentio/kafka-go` and transitive modules) are committed under `environment/workspace/vendor/` and pinned in `go.sum` / `go.mod`. Grading never downloads modules.
 - **Base images** (exact tags): `golang:1.24.2-bookworm`, `postgres:16.3-bookworm`, `redis:7.2.4-bookworm`, `apache/kafka:3.8.0`.
 - **Scripts**: Python 3.9+ (stdlib only for `grade.py`, `mutants.py`, `audit.py`; `psutil` for peak-memory sampling in `scripts/gate.py`; `docker` CLI for `make up`, `make load` and `make offline-check`), `make`, `git` (for `git apply`).
-- **Resource and network envelope**: offline grading runs at `GOMAXPROCS=4` with a 4 CPU / 8 GiB envelope. `Dockerfile` bakes the vendored workspace into `golang:1.24.2-bookworm` with `network = false` in `task.toml`.
+- **Resource and network envelope**: offline grading runs at `GOMAXPROCS=4` with a 4 CPU / 8 GiB envelope. `environment/Dockerfile` bakes only `environment/workspace` into `golang:1.24.2-bookworm` (`network_mode = "no-network"` in `task.toml`). Line endings are pinned to LF via `.gitattributes` (`* text=auto eol=lf`) and all frozen/grader hashes normalize CRLF to LF before SHA-256.
 
 ## CPU/memory budget accounting
 
@@ -81,9 +82,18 @@ make grade ARM=reference
 ```bash
 make grade ARM=starter
 # -> writes evidence/grade.json
-# expected exit code: 1
-# expected: cases_passed=11 of 17 (all 11 functional_correctness cases pass; 6 architecture/capacity gate cases fail),
-#           replay.verdict="FAIL" (page_order_ok=true; QPS ~10, p99 in the multi-second band, memory > 8 GiB, storage ~119 TB)
+# expected exit code (two measured regimes, both fail-closed non-zero / reward=0):
+#   (a) host RAM uncapped: process finishes and exits 1, cases_passed=11 of 17 (all 11 functional_correctness pass;
+#       6 architecture/capacity gates fail), replay.verdict="FAIL" (page_order_ok=true, QPS ~10-14, p99 ~4.6-6.7 s,
+#       peak memory >8 GiB, projected storage ~119 TB).
+#   (b) strict 8 GiB cgroup container (`docker run --memory 8g`): starter exceeds the 8 GiB RAM limit and is
+#       hits memory exhaustion. Inside Harbor's tests/test.sh, tests/grader/grade.py caps each child process's
+#       address space (RLIMIT_AS, default 5500 MiB via BELFRY_CHILD_AS_LIMIT_MIB) below the 8 GiB cgroup limit,
+#       so child processes fail fast (MemoryError / runtime OOM exit) instead of cgroup-killing the grader
+#       container: the grader writes a non-green JSON (cases_total < 17, replay verdict != PASS) and reward.txt=0.
+#       Direct unprotected `grade.py` runs without that cap may exit 135/139 (cgroup OOM kill). In ALL cases
+#       tests/test.sh pre-writes reward.txt=0 and only overwrites it with 1 when all 17 pass, audit passes and
+#       replay PASS — so OOM, crash or timeout always fails closed with reward=0.
 ```
 
 ### 3. Grade a candidate patch
@@ -180,12 +190,25 @@ make offline-check
 # -> runs 4 checks in golang:1.24.2-bookworm with --network none --cpus 4 (evidence/offline-check.json)
 ```
 
-Or build the Harbor task image directly (no network at test time):
+### 11. Harbor three-phase simulation (agent image never contains tests or solution)
+
+Build ONLY `environment/` as the agent task image (context is `environment/`, so `tests/` and `solution/` cannot be copied):
 ```bash
-docker build -t belfry-task:17045 -f Dockerfile .
-docker run --rm --network none --cpus 4 --memory 8g belfry-task:17045
-# expected: container exit code 0, /tmp/grade-reference.json has all_pass=true
+docker build --network none -t belfry-env:17045 environment
+
+# Prove the agent image has NO hidden tests, reference patch or solution directory:
+docker run --rm --network none belfry-env:17045 bash -c "find / -name hidden_test.go -o -name reference.patch 2>/dev/null; test ! -d /solution && test ! -d /tests && echo CLEAN_WORKSPACE"
+# expected: CLEAN_WORKSPACE and zero matches for hidden_test.go / reference.patch.
+
+# Arm A - empty submission (agent leaves starter untouched):
+docker run --rm --network none --cpus 4 --memory 8g -e WORKSPACE=/workspace -v "$PWD/tests:/tests:ro" belfry-env:17045 bash /tests/test.sh
+# expected: exit non-zero and verifier reward=0 (starter OOMs in 8 GiB cgroup or fails 6 capacity gates).
+
+# Arm B - reference solution (Harbor mounts solution/ at /solution, runs solve.sh, then runs verifier):
+docker run --rm --network none --cpus 4 --memory 8g -e WORKSPACE=/workspace -v "$PWD/solution:/solution:ro" -v "$PWD/tests:/tests:ro" belfry-env:17045 bash -c 'bash /solution/solve.sh && bash /tests/test.sh'
+# expected: solve.sh exit 0, test.sh exit 0, reward=1, 17/17 cases and replay verdict PASS.
 ```
+(`tests/test.sh` writes `reward.txt` into `/logs/verifier/` by default; set `VERIFIER_OUT_DIR` or mount a host directory at `/logs/verifier` to read the file from outside.)
 
 ## Milestone and timing records
 

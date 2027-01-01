@@ -1,0 +1,21 @@
+{
+  "workspace": "/workspace",
+  "reward": 0,
+  "all_pass": false,
+  "audit_pass": true,
+  "cases_total": 13,
+  "cases_passed": 10,
+  "cases_failed": 3,
+  "failed_names": [
+    "TestHiddenArchiveColdTierBoundedRecallAndCorrectness",
+    "TestHiddenHeadWriteOnlyAuthorOutbox",
+    "TestHiddenHotCacheFirstPageOnlyTTLAndUserCursorKey"
+  ],
+  "error": null,
+  "replay": {
+    "exit_code": 2,
+    "verdict": "ERROR",
+    "stderr_tail": "nc3(0x3f)\n\t/tmp/belfry-grade-candidate-wpalkfet/workspace/cmd/belfry/main.go:376 +0x265 fp=0xc008397fc8 sp=0xc008395e20 pc=0x744385\nmain.main.gowrap2()\n\t/tmp/belfry-grade-candidate-wpalkfet/workspace/cmd/belfry/main.go:389 +0x24 fp=0xc008397fe0 sp=0xc008397fc8 pc=0x7440e4\nruntime.goexit({})\n\t/usr/local/go/src/runtime/asm_amd64.s:1700 +0x1 fp=0xc008397fe8 sp=0xc008397fe0 pc=0x4771e1\ncreated by main.main in goroutine 1\n\t/tmp/belfry-grade-candidate-wpalkfet/workspace/cmd/belfry/main.go:365 +0x12cb\n"
+  },
+  "wall_seconds": 60.357
+}

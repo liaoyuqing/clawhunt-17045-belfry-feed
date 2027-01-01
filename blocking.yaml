@@ -8,7 +8,7 @@ description: >-
 gates:
   - id: B1-audit-clean
     description: Anti-cheat audit must pass with zero violations.
-    check: "python3 scripts/audit.py --patch <candidate.patch> --out evidence/audit.json"
+    check: "python3 scripts/audit.py --patch <candidate.patch> --out evidence/audit.json (Harbor verifier: bash /tests/test.sh)"
     blocking_on:
       - frozen_hash_changed
       - frozen_file_deleted
@@ -62,6 +62,6 @@ gates:
       - real_user_data
       - local_path_leak
 score_gate:
-  score_field: all_pass
+  score_field: reward
   pass_score: 1
-  grade_command: "python3 scripts/grade.py --arm candidate --patch <candidate.patch> --out evidence/grade.json"
+  grade_command: "tests/test.sh (Harbor) or python3 tests/grader/grade.py --arm candidate --patch <candidate.patch> --out evidence/grade.json (local)"
