@@ -1,0 +1,28 @@
+{
+  "gate": "gate-M5",
+  "arm": "reference",
+  "patch": null,
+  "started_at": "2027-01-01T13:49:02Z",
+  "ended_at": "2027-01-01T13:49:16Z",
+  "elapsed_ms": 14094.0,
+  "exit_code": 0,
+  "pass": true,
+  "metrics": {
+    "hard_kill_exit_code": 1,
+    "killed_uncleanly": true,
+    "marker_observed": true,
+    "fsync_committed_before_kill": 11400,
+    "wal_contiguous_records_recovered": 11400,
+    "torn_or_uncommitted_tail_discarded": 389,
+    "clean_prefix_digest_sha256": "f6f4b6770a1df260c0b656fe0021b26485daeaf524fb635ae6246e12dbd84bf4",
+    "crash_replay_digest_sha256": "f6f4b6770a1df260c0b656fe0021b26485daeaf524fb635ae6246e12dbd84bf4",
+    "prefix_replay_matches_committed_state": true,
+    "converged_after_remaining_replay_digest_sha256": "6b98ffec57ebb3721073da6c63993aeda3c19917a678685b1a28590a3419965e",
+    "full_clean_digest_sha256": "6b98ffec57ebb3721073da6c63993aeda3c19917a678685b1a28590a3419965e",
+    "converges_to_clean_full": true,
+    "same_value_after_hard_kill": true,
+    "crash_wall_seconds": 0.36,
+    "memory_peak_mib": 705.64
+  },
+  "output_tail": "hard_kill_exit=1 recovered=11400 prefix_match=True converged=True"
+}

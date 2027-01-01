@@ -1,0 +1,13 @@
+flowchart TD
+  M0["M0 Freeze contract: gate-M0 semantics/order/cursor/capacity"]
+  M1["M1 Follow edges and inbox table: gate-M1 partition write idempotent"]
+  M2["M2 Hybrid fanout and outbox merge: gate-M2 head never writes inbox"]
+  M3["M3 Dedup, tombstone and cursor: gate-M3 100 pages no dup/no missing"]
+  M4["M4 Cache, 90d archive and ledger: gate-M4 p99/QPS/storage targets met"]
+  M5["M5 Mutants, load, trial and audit: gate-M5 hard-kill replay same digest"]
+  M0 --> M1
+  M1 --> M2
+  M1 --> M3
+  M2 --> M4
+  M3 --> M4
+  M4 --> M5

@@ -1,0 +1,16 @@
+{
+  "gate": "gate-M2",
+  "arm": "reference",
+  "patch": null,
+  "started_at": "2027-01-01T13:48:17Z",
+  "ended_at": "2027-01-01T13:48:32Z",
+  "elapsed_ms": 14141.0,
+  "exit_code": 0,
+  "pass": true,
+  "metrics": {
+    "go_test": "TestGateM2HeadWritesNeverFollowerInbox",
+    "go_test_wall_seconds": 13.313,
+    "memory_peak_mib": 705.69
+  },
+  "output_tail": "=== RUN   TestGateM2HeadWritesNeverFollowerInbox\n--- PASS: TestGateM2HeadWritesNeverFollowerInbox (0.01s)\nPASS\nok  \tbelfry/tests\t1.640s\n\n"
+}

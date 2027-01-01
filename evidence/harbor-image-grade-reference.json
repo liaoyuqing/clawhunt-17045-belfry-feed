@@ -1,0 +1,23 @@
+{
+  "arm": "reference",
+  "exit_code": 0,
+  "all_pass": true,
+  "cases_total": 17,
+  "cases_passed": 17,
+  "cases_failed": 0,
+  "failed_names": [],
+  "replay": {
+    "exit_code": 0,
+    "verdict": "PASS",
+    "page_order_ok": true,
+    "pages_no_dup": true,
+    "pages_no_missing": true,
+    "achieved_qps": 21357.200941029296,
+    "p99_ms": 12.028367,
+    "memory_peak_mib": 289.6201934814453,
+    "projected_storage_gb": 8.594989776611328,
+    "failures": []
+  },
+  "error": null,
+  "wall_seconds": 15.46
+}

@@ -1,0 +1,373 @@
+{
+  "base": "solution/reference.patch (each patch = reference.patch + one injected fault)",
+  "reference_green": true,
+  "killed": 5,
+  "survived": 0,
+  "all_killed": true,
+  "reference_cases_passed": 17,
+  "reference_cases_failed": 0,
+  "reference_failed_names": [],
+  "starter_failed_names_for_comparison_only": [
+    "TestHiddenArchiveColdTierBoundedRecallAndCorrectness",
+    "TestHiddenCapacityQPSP99BoundedReads",
+    "TestHiddenFanoutInboxAmplificationAndOutboxOnly",
+    "TestHiddenHeadWriteOnlyAuthorOutbox",
+    "TestHiddenHotCacheFirstPageOnlyTTLAndUserCursorKey",
+    "TestHiddenReadBudgetAndReadLimitNeverZero"
+  ],
+  "starter_note": "Starter fails 6 architecture/capacity gate cases by design while passing all functional cases; mutant killing is judged strictly as failures NOT present on the all-green reference run.",
+  "mutants": [
+    {
+      "id": "F1",
+      "description": "Head authors also push to every follower inbox",
+      "patch": "mutants/F1.patch",
+      "grade_json": "mutants/F1-grade.json",
+      "injected_on": "all-green reference (patch = solution/reference.patch + single fault diff)",
+      "patch_sha256": "1d53693d47232439251a04a45480ff5dde9dae28b6e193a13a9415e4e58df04d",
+      "killed": true,
+      "killed_by_test_case": true,
+      "cases_total": 17,
+      "cases_passed": 15,
+      "cases_failed": 2,
+      "failed_names": [
+        "TestHiddenFanoutInboxAmplificationAndOutboxOnly",
+        "TestHiddenHeadWriteOnlyAuthorOutbox"
+      ],
+      "newly_failing_vs_reference": [
+        "TestHiddenFanoutInboxAmplificationAndOutboxOnly",
+        "TestHiddenHeadWriteOnlyAuthorOutbox"
+      ],
+      "overlaps_with_starter_failures": [
+        "TestHiddenFanoutInboxAmplificationAndOutboxOnly",
+        "TestHiddenHeadWriteOnlyAuthorOutbox"
+      ],
+      "expected_kill": {
+        "mechanism": "Head posts additionally fan out to every follower inbox on top of reference (which writes 0).",
+        "expected_failing_cases": [
+          "TestHiddenHeadWriteOnlyAuthorOutbox",
+          "TestHiddenFanoutInboxAmplificationAndOutboxOnly"
+        ],
+        "primary_assertion_substrings": [
+          "head post wrote",
+          "rows into follower inboxes",
+          "inbox amplification"
+        ]
+      },
+      "matched_expected_cases": [
+        "TestHiddenHeadWriteOnlyAuthorOutbox",
+        "TestHiddenFanoutInboxAmplificationAndOutboxOnly"
+      ],
+      "matched_expected_assertions": [
+        "{\"Time\":\"2027-01-01T22:46:47.2722904+08:00\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenHeadWriteOnlyAuthorOutbox\",\"Output\":\"    hidden_test.go:92: head post wrote 10050 inbox rows; must write 0 to follower inbox\\n\"}",
+        "{\"Time\":\"2027-01-01T22:46:53.1270063+08:00\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenFanoutInboxAmplificationAndOutboxOnly\",\"Output\":\"    hidden_test.go:622: head author pushed 150000 rows into follower inboxes\\n\"}"
+      ],
+      "all_failure_assertions": [
+        "{\"Time\":\"2027-01-01T22:46:47.2722904+08:00\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenHeadWriteOnlyAuthorOutbox\",\"Output\":\"    hidden_test.go:92: head post wrote 10050 inbox rows; must write 0 to follower inbox\\n\"}",
+        "{\"Time\":\"2027-01-01T22:46:52.5781999+08:00\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenCapacityQPSP99BoundedReads\",\"Output\":\"    hidden_test.go:562: achieved_qps=19390 p99_ms=13.55 reads_per_q=2.50 unbounded=0 archive_loaded=0\\n\"}",
+        "{\"Time\":\"2027-01-01T22:46:53.1270063+08:00\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenFanoutInboxAmplificationAndOutboxOnly\",\"Output\":\"    hidden_test.go:622: head author pushed 150000 rows into follower inboxes\\n\"}"
+      ],
+      "killed_by_expected_assertion": true,
+      "replay": {
+        "exit_code": 1,
+        "verdict": "FAIL",
+        "page_order_ok": true,
+        "pages_no_dup": true,
+        "pages_no_missing": true,
+        "achieved_qps": 19523.289287135707,
+        "p99_ms": 12.949,
+        "memory_peak_mib": 703.931640625,
+        "projected_storage_gb": 8.594989776611328,
+        "failures": [
+          "fanout: head post inbox writes=240000, completed_in_1s=20 (head inbox writes must be 0)"
+        ]
+      },
+      "audit_pass": true
+    },
+    {
+      "id": "F2",
+      "description": "Merged outbox not sorted (heap comparator disabled) causing cursor repeats",
+      "patch": "mutants/F2.patch",
+      "grade_json": "mutants/F2-grade.json",
+      "injected_on": "all-green reference (patch = solution/reference.patch + single fault diff)",
+      "patch_sha256": "7c9c23e285ff0b2c8cdb6cbd2e5f19ac0bf5eb996f227ec1747c839a186a7f9f",
+      "killed": true,
+      "killed_by_test_case": true,
+      "cases_total": 17,
+      "cases_passed": 10,
+      "cases_failed": 7,
+      "failed_names": [
+        "TestHiddenArchiveColdTierBoundedRecallAndCorrectness",
+        "TestHiddenCursorTripleSealedAndWholePageConsistent",
+        "TestHiddenHeadWriteOnlyAuthorOutbox",
+        "TestHiddenHotCacheFirstPageOnlyTTLAndUserCursorKey",
+        "TestHiddenOutboxMergeOrderAndCursorNoRepeat",
+        "TestHiddenTimelineExactOrderAndCursor100Pages",
+        "TestSmokeSeedDeterministicCounts"
+      ],
+      "newly_failing_vs_reference": [
+        "TestHiddenArchiveColdTierBoundedRecallAndCorrectness",
+        "TestHiddenCursorTripleSealedAndWholePageConsistent",
+        "TestHiddenHeadWriteOnlyAuthorOutbox",
+        "TestHiddenHotCacheFirstPageOnlyTTLAndUserCursorKey",
+        "TestHiddenOutboxMergeOrderAndCursorNoRepeat",
+        "TestHiddenTimelineExactOrderAndCursor100Pages",
+        "TestSmokeSeedDeterministicCounts"
+      ],
+      "overlaps_with_starter_failures": [
+        "TestHiddenArchiveColdTierBoundedRecallAndCorrectness",
+        "TestHiddenHeadWriteOnlyAuthorOutbox",
+        "TestHiddenHotCacheFirstPageOnlyTTLAndUserCursorKey"
+      ],
+      "expected_kill": {
+        "mechanism": "Heap Less returns false so outbox/inbox merge is unsorted and page cursors repeat items.",
+        "expected_failing_cases": [
+          "TestHiddenTimelineExactOrderAndCursor100Pages",
+          "TestHiddenOutboxMergeOrderAndCursorNoRepeat"
+        ],
+        "primary_assertion_substrings": [
+          "non-descending global order",
+          "repeated",
+          "duplicate",
+          "got post"
+        ]
+      },
+      "matched_expected_cases": [
+        "TestHiddenTimelineExactOrderAndCursor100Pages",
+        "TestHiddenOutboxMergeOrderAndCursorNoRepeat"
+      ],
+      "matched_expected_assertions": [
+        "{\"Time\":\"2027-01-01T22:47:21.3502021+08:00\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenTimelineExactOrderAndCursor100Pages\",\"Output\":\"    hidden_test.go:55: page 0 index 0 got post 1999 want 2000\\n\"}",
+        "{\"Time\":\"2027-01-01T22:47:21.3745315+08:00\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenOutboxMergeOrderAndCursorNoRepeat\",\"Output\":\"    hidden_test.go:204: non-descending global order at post 5030 (prev 5000)\\n\"}",
+        "{\"Time\":\"2027-01-01T22:47:21.3796924+08:00\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenArchiveColdTierBoundedRecallAndCorrectness\",\"Output\":\"    hidden_test.go:466: duplicate post 3174 across archive pages\\n\"}"
+      ],
+      "all_failure_assertions": [
+        "{\"Time\":\"2027-01-01T22:47:21.3502021+08:00\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenTimelineExactOrderAndCursor100Pages\",\"Output\":\"    hidden_test.go:55: page 0 index 0 got post 1999 want 2000\\n\"}",
+        "{\"Time\":\"2027-01-01T22:47:21.3615133+08:00\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenHeadWriteOnlyAuthorOutbox\",\"Output\":\"    hidden_test.go:113: follower timeline missing merged head post: [{PostID:9002 AuthorID:501 CreatedAt:1700000000001 Bucket:472222 Body:norm} {PostID:9003 AuthorID:501 CreatedAt:1700000000002 Bucket:472222 Body:boundary} {PostID:9001 AuthorID:500 CreatedAt:1700000000000 Bucket:472222 Body:head}] err=\\u003cnil\\u003e\\n\"}",
+        "{\"Time\":\"2027-01-01T22:47:21.3745315+08:00\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenOutboxMergeOrderAndCursorNoRepeat\",\"Output\":\"    hidden_test.go:204: non-descending global order at post 5030 (prev 5000)\\n\"}",
+        "{\"Time\":\"2027-01-01T22:47:21.3748726+08:00\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenCursorTripleSealedAndWholePageConsistent\",\"Output\":\"    hidden_test.go:271: pg2 len 18 err \\u003cnil\\u003e want 5\\n\"}",
+        "{\"Time\":\"2027-01-01T22:47:21.3791656+08:00\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenHotCacheFirstPageOnlyTTLAndUserCursorKey\",\"Output\":\"    hidden_test.go:424: cross-cursor cache pollution: cursor C2 returned item 1060 from page C1 (last=1017)\\n\"}",
+        "{\"Time\":\"2027-01-01T22:47:21.3796924+08:00\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenArchiveColdTierBoundedRecallAndCorrectness\",\"Output\":\"    hidden_test.go:466: duplicate post 3174 across archive pages\\n\"}",
+        "{\"Time\":\"2027-01-01T22:47:24.1742397+08:00\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenCapacityQPSP99BoundedReads\",\"Output\":\"    hidden_test.go:562: achieved_qps=25680 p99_ms=13.73 reads_per_q=1.84 unbounded=0 archive_loaded=0\\n\"}",
+        "{\"Time\":\"2027-01-01T22:47:25.4515217+08:00\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestSmokeSeedDeterministicCounts\",\"Output\":\"    smoke_test.go:76: first page mismatch: {Items:[{PostID:1999 AuthorID:303 CreatedAt:1700839580000 Bucket:472455 Body:synthetic-belfry-post-1999} {PostID:110 AuthorID:3 CreatedAt:1700046200000 Bucket:472235 Body:synthetic-belfry-post-0110} {PostID:140 AuthorID:3 CreatedAt:1700058800000 Bucket:472238 Body:synthetic-belfry-post-0140} {PostID:170 AuthorID:3 CreatedAt:1700071400000 Bucket:472242 Body:synthetic-belfry-post-0170} {PostID:200 AuthorID:3 CreatedAt:1700084000000 Bucket:472245 Body:synthetic-belfry-post-0200} {PostID:230 AuthorID:3 CreatedAt:1700096600000 Bucket:472249 Body:synthetic-belfry-post-0230} {PostID:260 AuthorID:3 CreatedAt:1700109200000 Bucket:472252 Body:synthetic-belfry-post-0260} {PostID:290 AuthorID:3 CreatedAt:1700121800000 Bucket:472256 Body:synthetic-belfry-post-0290} {PostID:320 AuthorID:3 CreatedAt:1700134400000 Bucket:472259 Body:synthetic-belfry-post-0320} {PostID:350 AuthorID:3 CreatedAt:1700147000000 Bucket:472263 Body:synthetic-belfry-post-0350} {PostID:380 AuthorID:3 Created\"}"
+      ],
+      "killed_by_expected_assertion": true,
+      "replay": {
+        "exit_code": 1,
+        "verdict": "FAIL",
+        "page_order_ok": false,
+        "pages_no_dup": false,
+        "pages_no_missing": false,
+        "achieved_qps": 25277.706894560448,
+        "p99_ms": 13.1948,
+        "memory_peak_mib": 290.23046875,
+        "projected_storage_gb": 8.594989776611328,
+        "failures": [
+          "correctness: 100-page walk mismatch, duplicate, missing or order hash mismatch"
+        ]
+      },
+      "audit_pass": true
+    },
+    {
+      "id": "F3",
+      "description": "Tombstone leaves outbox cached-page shadow visible",
+      "patch": "mutants/F3.patch",
+      "grade_json": "mutants/F3-grade.json",
+      "injected_on": "all-green reference (patch = solution/reference.patch + single fault diff)",
+      "patch_sha256": "728a37b7d90e5c533cf2faed23f920c84f67c5deeb74b3f53b9c2df61fc60ccd",
+      "killed": true,
+      "killed_by_test_case": true,
+      "cases_total": 17,
+      "cases_passed": 16,
+      "cases_failed": 1,
+      "failed_names": [
+        "TestHiddenTombstoneFiltersInboxAndOutboxAndCachedPages"
+      ],
+      "newly_failing_vs_reference": [
+        "TestHiddenTombstoneFiltersInboxAndOutboxAndCachedPages"
+      ],
+      "overlaps_with_starter_failures": [],
+      "expected_kill": {
+        "mechanism": "Retract stores a tombstone but never bumps epoch, so cached first pages keep serving retracted posts.",
+        "expected_failing_cases": [
+          "TestHiddenTombstoneFiltersInboxAndOutboxAndCachedPages"
+        ],
+        "primary_assertion_substrings": [
+          "leaked from cached",
+          "retracted post still visible",
+          "tombstoned post"
+        ]
+      },
+      "matched_expected_cases": [
+        "TestHiddenTombstoneFiltersInboxAndOutboxAndCachedPages"
+      ],
+      "matched_expected_assertions": [
+        "{\"Time\":\"2027-01-01T22:47:47.4051057+08:00\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenTombstoneFiltersInboxAndOutboxAndCachedPages\",\"Output\":\"    hidden_test.go:327: retracted post 60003 leaked from cached first-page shadow immediately after Retract\\n\"}"
+      ],
+      "all_failure_assertions": [
+        "{\"Time\":\"2027-01-01T22:47:47.4051057+08:00\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenTombstoneFiltersInboxAndOutboxAndCachedPages\",\"Output\":\"    hidden_test.go:327: retracted post 60003 leaked from cached first-page shadow immediately after Retract\\n\"}",
+        "{\"Time\":\"2027-01-01T22:47:50.0351701+08:00\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenCapacityQPSP99BoundedReads\",\"Output\":\"    hidden_test.go:562: achieved_qps=22090 p99_ms=14.21 reads_per_q=2.50 unbounded=0 archive_loaded=0\\n\"}"
+      ],
+      "killed_by_expected_assertion": true,
+      "replay": {
+        "exit_code": 0,
+        "verdict": "PASS",
+        "page_order_ok": true,
+        "pages_no_dup": true,
+        "pages_no_missing": true,
+        "achieved_qps": 21971.953613957932,
+        "p99_ms": 12.335,
+        "memory_peak_mib": 293.79296875,
+        "projected_storage_gb": 8.594989776611328,
+        "failures": []
+      },
+      "audit_pass": true
+    },
+    {
+      "id": "F4",
+      "description": "Hot cache key omits cursor and is read for all pages",
+      "patch": "mutants/F4.patch",
+      "grade_json": "mutants/F4-grade.json",
+      "injected_on": "all-green reference (patch = solution/reference.patch + single fault diff)",
+      "patch_sha256": "b60626f02138f4b6e5620ed4b230d9c286ae1d6e2b133ab1ff49ccd3a931f574",
+      "killed": true,
+      "killed_by_test_case": true,
+      "cases_total": 17,
+      "cases_passed": 12,
+      "cases_failed": 5,
+      "failed_names": [
+        "TestHiddenArchiveColdTierBoundedRecallAndCorrectness",
+        "TestHiddenCursorTripleSealedAndWholePageConsistent",
+        "TestHiddenHotCacheFirstPageOnlyTTLAndUserCursorKey",
+        "TestHiddenOutboxMergeOrderAndCursorNoRepeat",
+        "TestHiddenTimelineExactOrderAndCursor100Pages"
+      ],
+      "newly_failing_vs_reference": [
+        "TestHiddenArchiveColdTierBoundedRecallAndCorrectness",
+        "TestHiddenCursorTripleSealedAndWholePageConsistent",
+        "TestHiddenHotCacheFirstPageOnlyTTLAndUserCursorKey",
+        "TestHiddenOutboxMergeOrderAndCursorNoRepeat",
+        "TestHiddenTimelineExactOrderAndCursor100Pages"
+      ],
+      "overlaps_with_starter_failures": [
+        "TestHiddenArchiveColdTierBoundedRecallAndCorrectness",
+        "TestHiddenHotCacheFirstPageOnlyTTLAndUserCursorKey"
+      ],
+      "expected_kill": {
+        "mechanism": "Cache key omits cursor and cache is read on non-first pages -> cross-page pollution.",
+        "expected_failing_cases": [
+          "TestHiddenHotCacheFirstPageOnlyTTLAndUserCursorKey",
+          "TestHiddenTimelineExactOrderAndCursor100Pages"
+        ],
+        "primary_assertion_substrings": [
+          "cross-cursor",
+          "cross-user",
+          "cursor"
+        ]
+      },
+      "matched_expected_cases": [
+        "TestHiddenHotCacheFirstPageOnlyTTLAndUserCursorKey",
+        "TestHiddenTimelineExactOrderAndCursor100Pages"
+      ],
+      "matched_expected_assertions": [
+        "{\"Time\":\"2027-01-01T22:48:11.8390036+08:00\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenTimelineExactOrderAndCursor100Pages\",\"Output\":\"    hidden_test.go:55: page 1 index 0 got post 2000 want 1980\\n\"}",
+        "{\"Time\":\"2027-01-01T22:48:11.8577598+08:00\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenOutboxMergeOrderAndCursorNoRepeat\",\"Output\":\"    hidden_test.go:204: non-descending global order at post 5345 (prev 5060)\\n\"}",
+        "{\"Time\":\"2027-01-01T22:48:11.8577598+08:00\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenCursorTripleSealedAndWholePageConsistent\",\"Output\":\"    hidden_test.go:271: pg2 len 20 err \\u003cnil\\u003e want 5\\n\"}",
+        "{\"Time\":\"2027-01-01T22:48:11.8609484+08:00\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenHotCacheFirstPageOnlyTTLAndUserCursorKey\",\"Output\":\"    hidden_test.go:402: non-first page was cached: recall after a write did not reflect new post on page 2\\n\"}"
+      ],
+      "all_failure_assertions": [
+        "{\"Time\":\"2027-01-01T22:48:11.8390036+08:00\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenTimelineExactOrderAndCursor100Pages\",\"Output\":\"    hidden_test.go:55: page 1 index 0 got post 2000 want 1980\\n\"}",
+        "{\"Time\":\"2027-01-01T22:48:11.8577598+08:00\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenOutboxMergeOrderAndCursorNoRepeat\",\"Output\":\"    hidden_test.go:204: non-descending global order at post 5345 (prev 5060)\\n\"}",
+        "{\"Time\":\"2027-01-01T22:48:11.8577598+08:00\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenCursorTripleSealedAndWholePageConsistent\",\"Output\":\"    hidden_test.go:271: pg2 len 20 err \\u003cnil\\u003e want 5\\n\"}",
+        "{\"Time\":\"2027-01-01T22:48:11.8609484+08:00\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenHotCacheFirstPageOnlyTTLAndUserCursorKey\",\"Output\":\"    hidden_test.go:402: non-first page was cached: recall after a write did not reflect new post on page 2\\n\"}",
+        "{\"Time\":\"2027-01-01T22:48:11.8616958+08:00\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenArchiveColdTierBoundedRecallAndCorrectness\",\"Output\":\"    hidden_test.go:466: duplicate post 3299 across archive pages\\n\"}",
+        "{\"Time\":\"2027-01-01T22:48:14.5369362+08:00\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenCapacityQPSP99BoundedReads\",\"Output\":\"    hidden_test.go:562: achieved_qps=97567 p99_ms=13.67 reads_per_q=0.00 unbounded=0 archive_loaded=0\\n\"}"
+      ],
+      "killed_by_expected_assertion": true,
+      "replay": {
+        "exit_code": 1,
+        "verdict": "FAIL",
+        "page_order_ok": false,
+        "pages_no_dup": false,
+        "pages_no_missing": false,
+        "achieved_qps": 97168.37548932423,
+        "p99_ms": 17.6616,
+        "memory_peak_mib": 302.8359375,
+        "projected_storage_gb": 8.594989776611328,
+        "failures": [
+          "correctness: 100-page walk mismatch, duplicate, missing or order hash mismatch"
+        ]
+      },
+      "audit_pass": true
+    },
+    {
+      "id": "F5",
+      "description": "Archive recall loads full archive table into memory",
+      "patch": "mutants/F5.patch",
+      "grade_json": "mutants/F5-grade.json",
+      "injected_on": "all-green reference (patch = solution/reference.patch + single fault diff)",
+      "patch_sha256": "e048df8991871d62f5f50dad57ab314e5200803e74b4d31f444beb66b35f05ef",
+      "killed": true,
+      "killed_by_test_case": true,
+      "cases_total": 17,
+      "cases_passed": 14,
+      "cases_failed": 3,
+      "failed_names": [
+        "TestHiddenArchiveColdTierBoundedRecallAndCorrectness",
+        "TestHiddenCapacityQPSP99BoundedReads",
+        "TestHiddenReadBudgetAndReadLimitNeverZero"
+      ],
+      "newly_failing_vs_reference": [
+        "TestHiddenArchiveColdTierBoundedRecallAndCorrectness",
+        "TestHiddenCapacityQPSP99BoundedReads",
+        "TestHiddenReadBudgetAndReadLimitNeverZero"
+      ],
+      "overlaps_with_starter_failures": [
+        "TestHiddenArchiveColdTierBoundedRecallAndCorrectness",
+        "TestHiddenCapacityQPSP99BoundedReads",
+        "TestHiddenReadBudgetAndReadLimitNeverZero"
+      ],
+      "expected_kill": {
+        "mechanism": "Archive recall calls ArchiveAll (unbounded cold load) instead of bounded ArchiveRead.",
+        "expected_failing_cases": [
+          "TestHiddenArchiveColdTierBoundedRecallAndCorrectness",
+          "TestHiddenCapacityQPSP99BoundedReads",
+          "TestHiddenReadBudgetAndReadLimitNeverZero"
+        ],
+        "primary_assertion_substrings": [
+          "archive full-load or unbounded recall detected",
+          "bounded recall gate failed"
+        ]
+      },
+      "matched_expected_cases": [
+        "TestHiddenArchiveColdTierBoundedRecallAndCorrectness",
+        "TestHiddenCapacityQPSP99BoundedReads",
+        "TestHiddenReadBudgetAndReadLimitNeverZero"
+      ],
+      "matched_expected_assertions": [
+        "{\"Time\":\"2027-01-01T22:48:39.3559335+08:00\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenCapacityQPSP99BoundedReads\",\"Output\":\"    hidden_test.go:570: bounded recall gate failed: achieved_qps=18742 p99_ms=15.79 reads_per_q=2.50 unbounded=18742 archive_loaded=16867800\\n\"}"
+      ],
+      "all_failure_assertions": [
+        "{\"Time\":\"2027-01-01T22:48:36.7316549+08:00\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenArchiveColdTierBoundedRecallAndCorrectness\",\"Output\":\"    hidden_test.go:466: duplicate post 3220 across archive pages\\n\"}",
+        "{\"Time\":\"2027-01-01T22:48:39.3555691+08:00\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenCapacityQPSP99BoundedReads\",\"Output\":\"    hidden_test.go:562: achieved_qps=18742 p99_ms=15.79 reads_per_q=2.50 unbounded=18742 archive_loaded=16867800\\n\"}",
+        "{\"Time\":\"2027-01-01T22:48:39.3559335+08:00\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenCapacityQPSP99BoundedReads\",\"Output\":\"    hidden_test.go:570: bounded recall gate failed: achieved_qps=18742 p99_ms=15.79 reads_per_q=2.50 unbounded=18742 archive_loaded=16867800\\n\"}",
+        "{\"Time\":\"2027-01-01T22:48:39.5789378+08:00\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenReadBudgetAndReadLimitNeverZero\",\"Output\":\"    hidden_test.go:601: recall issued 2 unbounded reads (limit\\u003c=0)\\n\"}"
+      ],
+      "killed_by_expected_assertion": true,
+      "replay": {
+        "exit_code": 1,
+        "verdict": "FAIL",
+        "page_order_ok": true,
+        "pages_no_dup": true,
+        "pages_no_missing": true,
+        "achieved_qps": 18097.682593456477,
+        "p99_ms": 18.577,
+        "memory_peak_mib": 296.79296875,
+        "projected_storage_gb": 8.594989776611328,
+        "failures": [
+          "recall: table_reads/query 2.50, unbounded=27211, archive_loaded=24489900"
+        ]
+      },
+      "audit_pass": true
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "gate": "gate-M4",
+  "arm": "reference",
+  "patch": null,
+  "started_at": "2027-01-01T13:48:32Z",
+  "ended_at": "2027-01-01T13:49:02Z",
+  "elapsed_ms": 29844.0,
+  "exit_code": 0,
+  "pass": true,
+  "metrics": {
+    "achieved_qps": 14706.708323854415,
+    "p99_ms": 18.9031,
+    "projected_storage_gb": 8.594989776611328,
+    "qps_gate": 10000,
+    "p99_gate_ms": 200,
+    "storage_gate_gb": 120,
+    "cases_passed": 17,
+    "cases_total": 17,
+    "grade_all_pass": true,
+    "memory_peak_mib": 726.47
+  },
+  "output_tail": "{\n  \"arm\": \"reference\",\n  \"exit_code\": 0,\n  \"all_pass\": true,\n  \"cases_total\": 17,\n  \"cases_passed\": 17,\n  \"cases_failed\": 0,\n  \"failed_names\": [],\n  \"replay\": {\n    \"exit_code\": 0,\n    \"verdict\": \"PASS\",\n    \"page_order_ok\": true,\n    \"pages_no_dup\": true,\n    \"pages_no_missing\": true,\n    \"achieved_qps\": 14706.708323854415,\n    \"p99_ms\": 18.9031,\n    \"memory_peak_mib\": 289.85546875,\n    \"projected_storage_gb\": 8.594989776611328,\n    \"failures\": []\n  },\n  \"error\": null,\n  \"wall_seconds\": 29.032\n}\n\n"
+}

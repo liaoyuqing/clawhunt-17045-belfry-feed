@@ -1,0 +1,16 @@
+{
+  "gate": "gate-M1",
+  "arm": "reference",
+  "patch": null,
+  "started_at": "2027-01-01T13:48:05Z",
+  "ended_at": "2027-01-01T13:48:17Z",
+  "elapsed_ms": 11734.0,
+  "exit_code": 0,
+  "pass": true,
+  "metrics": {
+    "go_test": "TestGateM1PartitionWriteIdempotent",
+    "go_test_wall_seconds": 11.094,
+    "memory_peak_mib": 731.04
+  },
+  "output_tail": "=== RUN   TestGateM1PartitionWriteIdempotent\n--- PASS: TestGateM1PartitionWriteIdempotent (0.00s)\nPASS\nok  \tbelfry/tests\t1.415s\n\n"
+}

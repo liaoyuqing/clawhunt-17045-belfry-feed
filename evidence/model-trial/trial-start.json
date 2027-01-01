@@ -1,0 +1,9 @@
+{
+  "started_at": "2027-01-01T11:54:35.746Z",
+  "model_provider": "default parent route (cw-workbuddy, model-probe returned OK earlier; check list_agents for current child status)",
+  "container": "belfry-trial-17045",
+  "network": "none",
+  "cpus": 4,
+  "memory": "8g",
+  "image": "golang:1.24.2-bookworm"
+}

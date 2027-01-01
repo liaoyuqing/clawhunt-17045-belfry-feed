@@ -1,0 +1,20 @@
+{
+  "seed": "fixed-seed-belfry-10",
+  "files": {
+    "cmd/belfry/main.go": "2e5dea2eb37fb0978c018546c99e9e13e58feafe8f3c16b69b267763732fc9cb",
+    "cursor/cursor.go": "8a2cdc22ba21024045dae1d1d4dfefccb3416415815560368e6f47f5b19f9027",
+    "fanout/fanout.go": "9b377f55b4ad65660ba601e50b64c4c179b2811cd5ff711236448f120c29036b",
+    "feed/feed.go": "49674873342ce11fcc08576f2aad1bf4d607aee29d9d70e45c937deb0ce65fed",
+    "go.mod": "4173c93e73e7a00a00351f011634a8a6bc923932f9be8ae29b91d040755d73b8",
+    "go.sum": "e3b6056a6683f51d3872c63ebf37a63da9363f0457b173f6ee5adb8089d8b3b2",
+    "ledger/ledger.go": "cae23c6cfec1d281c19a332fa112d5abce8f9d38c3257adf385c8cd3144fdd69",
+    "model/model.go": "ba26ea4fdadd2be333c7fbaf3b3f6d7037a73484e2203aee69b2207c699f389c",
+    "seed/seed.go": "f822b901a943145a9f33d135b88dde48cff8af761590369fd65ca81d0445e0e8",
+    "store/mem.go": "251660b5af1c42282cd9e7dc6eacf95fece39bd7a76684833543ea4f2dc65890",
+    "store/pg.go": "bdc37c93ddd079cf3a369f43a8cd18ca41789397deafb00e2ec0fdcf40ef49e4",
+    "store/schema.sql": "91c622b50084733f1e3d4302874a92bcb9fc9086940b6ea53cafdad9f5f66477",
+    "store/store.go": "236072db322ebfbfd923fbb4a83ceb0c9f7143dd15245b8d688ef48bd1dbe031",
+    "tests/smoke_test.go": "5134cd3db8a6b7da8ebdae7f39211a6b959b079b314ccb1c10044a6bde4c1713",
+    "cmd/belfry/write_pg.go": "1456513fb7ad77b9d2347f9cde60d2792ea93e0b7c595785cba1be07471c0eef"
+  }
+}

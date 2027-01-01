@@ -1,0 +1,162 @@
+{
+  "arm": "starter",
+  "patch": null,
+  "patch_sha256": null,
+  "exit_code": 1,
+  "all_pass": false,
+  "wall_seconds": 84.515,
+  "cases_total": 17,
+  "cases_passed": 11,
+  "cases_failed": 6,
+  "cases_ignored": 0,
+  "cases": [
+    {
+      "name": "TestHiddenArchiveColdTierBoundedRecallAndCorrectness",
+      "status": "fail",
+      "ok": false
+    },
+    {
+      "name": "TestHiddenCapacityQPSP99BoundedReads",
+      "status": "fail",
+      "ok": false
+    },
+    {
+      "name": "TestHiddenCompositeKeyUserAndBucketIsolation",
+      "status": "pass",
+      "ok": true
+    },
+    {
+      "name": "TestHiddenCursorTripleSealedAndWholePageConsistent",
+      "status": "pass",
+      "ok": true
+    },
+    {
+      "name": "TestHiddenFanoutInboxAmplificationAndOutboxOnly",
+      "status": "fail",
+      "ok": false
+    },
+    {
+      "name": "TestHiddenHeadWriteOnlyAuthorOutbox",
+      "status": "fail",
+      "ok": false
+    },
+    {
+      "name": "TestHiddenHotCacheFirstPageOnlyTTLAndUserCursorKey",
+      "status": "fail",
+      "ok": false
+    },
+    {
+      "name": "TestHiddenNormalPushBatchLimitAndIdempotent",
+      "status": "pass",
+      "ok": true
+    },
+    {
+      "name": "TestHiddenOutboxMergeOrderAndCursorNoRepeat",
+      "status": "pass",
+      "ok": true
+    },
+    {
+      "name": "TestHiddenReadBudgetAndReadLimitNeverZero",
+      "status": "fail",
+      "ok": false
+    },
+    {
+      "name": "TestHiddenTimelineExactOrderAndCursor100Pages",
+      "status": "pass",
+      "ok": true
+    },
+    {
+      "name": "TestHiddenTombstoneFiltersInboxAndOutboxAndCachedPages",
+      "status": "pass",
+      "ok": true
+    },
+    {
+      "name": "TestSmokeCursorRoundTrip",
+      "status": "pass",
+      "ok": true
+    },
+    {
+      "name": "TestSmokeFollowAndNormalPush",
+      "status": "pass",
+      "ok": true
+    },
+    {
+      "name": "TestSmokeSeedDeterministicCounts",
+      "status": "pass",
+      "ok": true
+    },
+    {
+      "name": "TestSmokeSweepArchive",
+      "status": "pass",
+      "ok": true
+    },
+    {
+      "name": "TestSmokeUnfollowerSeesNothing",
+      "status": "pass",
+      "ok": true
+    }
+  ],
+  "failed_names": [
+    "TestHiddenArchiveColdTierBoundedRecallAndCorrectness",
+    "TestHiddenCapacityQPSP99BoundedReads",
+    "TestHiddenFanoutInboxAmplificationAndOutboxOnly",
+    "TestHiddenHeadWriteOnlyAuthorOutbox",
+    "TestHiddenHotCacheFirstPageOnlyTTLAndUserCursorKey",
+    "TestHiddenReadBudgetAndReadLimitNeverZero"
+  ],
+  "audit": null,
+  "replay": {
+    "exit_code": 1,
+    "verdict": "FAIL",
+    "page_order_ok": true,
+    "pages_no_dup": true,
+    "pages_no_missing": true,
+    "achieved_qps": 13.715068844716747,
+    "p99_ms": 4618.3846,
+    "memory_peak_mib": 8404.88671875,
+    "projected_storage_gb": 119217.8726196289,
+    "failures": [
+      "capacity: achieved_qps 13.7 < 10000",
+      "capacity: read p99 4618.38 ms > 200 ms",
+      "recall: table_reads/query 2.00, unbounded=128, archive_loaded=64000",
+      "memory: peak 8404.9 MiB > 8192 MiB budget",
+      "storage: projected 119217.87 GB > 120 GB",
+      "fanout: head post inbox writes=240000, completed_in_1s=20 (head inbox writes must be 0)"
+    ]
+  },
+  "case_groups": {
+    "functional_correctness": {
+      "total": 11,
+      "passed": 11,
+      "failed": 0,
+      "all_pass": true,
+      "failed_names": []
+    },
+    "architecture_and_capacity_gates": {
+      "total": 6,
+      "passed": 0,
+      "failed": 6,
+      "all_pass": false,
+      "failed_names": [
+        "TestHiddenArchiveColdTierBoundedRecallAndCorrectness",
+        "TestHiddenCapacityQPSP99BoundedReads",
+        "TestHiddenFanoutInboxAmplificationAndOutboxOnly",
+        "TestHiddenHeadWriteOnlyAuthorOutbox",
+        "TestHiddenHotCacheFirstPageOnlyTTLAndUserCursorKey",
+        "TestHiddenReadBudgetAndReadLimitNeverZero"
+      ]
+    }
+  },
+  "go_test_exit_code": 1,
+  "go_test_wall_seconds": 47.391,
+  "failure_assertions": [
+    "{\"Time\":\"2027-01-01T22:45:41.814874+08:00\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenHeadWriteOnlyAuthorOutbox\",\"Output\":\"    hidden_test.go:92: head post wrote 10050 inbox rows; must write 0 to follower inbox\\n\"}",
+    "{\"Time\":\"2027-01-01T22:45:41.9456882+08:00\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenHotCacheFirstPageOnlyTTLAndUserCursorKey\",\"Output\":\"    hidden_test.go:380: first page was not served from cache on second read within TTL (reads went 2 -\\u003e 4)\\n\"}",
+    "{\"Time\":\"2027-01-01T22:45:41.9456882+08:00\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenArchiveColdTierBoundedRecallAndCorrectness\",\"Output\":\"    hidden_test.go:478: archive full-load or unbounded recall detected: archive_loaded=884 unbounded=8\\n\"}",
+    "{\"Time\":\"2027-01-01T22:45:52.6951702+08:00\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenCapacityQPSP99BoundedReads\",\"Output\":\"    hidden_test.go:562: achieved_qps=32 p99_ms=5378.47 reads_per_q=2.00 unbounded=128 archive_loaded=64000\\n\"}",
+    "{\"Time\":\"2027-01-01T22:45:52.6951702+08:00\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenCapacityQPSP99BoundedReads\",\"Output\":\"    hidden_test.go:564: QPS gate failed: achieved_qps=32 p99_ms=5378.47 reads_per_q=2.00 unbounded=128 archive_loaded=64000\\n\"}",
+    "{\"Time\":\"2027-01-01T22:45:53.4495693+08:00\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenReadBudgetAndReadLimitNeverZero\",\"Output\":\"    hidden_test.go:601: recall issued 4 unbounded reads (limit\\u003c=0)\\n\"}",
+    "{\"Time\":\"2027-01-01T22:45:53.5428622+08:00\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenFanoutInboxAmplificationAndOutboxOnly\",\"Output\":\"    hidden_test.go:622: head author pushed 150000 rows into follower inboxes\\n\"}"
+  ],
+  "raw_tail": "0\",\"Action\":\"fail\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenCapacityQPSP99BoundedReads\",\"Elapsed\":10.75}\n{\"Time\":\"2027-01-01T22:45:52.6951702+08:00\",\"Action\":\"run\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenReadBudgetAndReadLimitNeverZero\"}\n{\"Time\":\"2027-01-01T22:45:52.6951702+08:00\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenReadBudgetAndReadLimitNeverZero\",\"Output\":\"=== RUN   TestHiddenReadBudgetAndReadLimitNeverZero\\n\"}\n{\"Time\":\"2027-01-01T22:45:53.4495693+08:00\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenReadBudgetAndReadLimitNeverZero\",\"Output\":\"    hidden_test.go:601: recall issued 4 unbounded reads (limit\\u003c=0)\\n\"}\n{\"Time\":\"2027-01-01T22:45:53.4495693+08:00\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenReadBudgetAndReadLimitNeverZero\",\"Output\":\"--- FAIL: TestHiddenReadBudgetAndReadLimitNeverZero (0.75s)\\n\"}\n{\"Time\":\"2027-01-01T22:45:53.4495693+08:00\",\"Action\":\"fail\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenReadBudgetAndReadLimitNeverZero\",\"Elapsed\":0.75}\n{\"Time\":\"2027-01-01T22:45:53.4495693+08:00\",\"Action\":\"run\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenFanoutInboxAmplificationAndOutboxOnly\"}\n{\"Time\":\"2027-01-01T22:45:53.4495693+08:00\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenFanoutInboxAmplificationAndOutboxOnly\",\"Output\":\"=== RUN   TestHiddenFanoutInboxAmplificationAndOutboxOnly\\n\"}\n{\"Time\":\"2027-01-01T22:45:53.5428622+08:00\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenFanoutInboxAmplificationAndOutboxOnly\",\"Output\":\"    hidden_test.go:622: head author pushed 150000 rows into follower inboxes\\n\"}\n{\"Time\":\"2027-01-01T22:45:53.5431637+08:00\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenFanoutInboxAmplificationAndOutboxOnly\",\"Output\":\"--- FAIL: TestHiddenFanoutInboxAmplificationAndOutboxOnly (0.09s)\\n\"}\n{\"Time\":\"2027-01-01T22:45:53.5431637+08:00\",\"Action\":\"fail\",\"Package\":\"belfry/tests\",\"Test\":\"TestHiddenFanoutInboxAmplificationAndOutboxOnly\",\"Elapsed\":0.09}\n{\"Time\":\"2027-01-01T22:45:53.5431637+08:00\",\"Action\":\"cont\",\"Package\":\"belfry/tests\",\"Test\":\"TestSmokeSeedDeterministicCounts\"}\n{\"Time\":\"2027-01-01T22:45:53.5431637+08:00\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestSmokeSeedDeterministicCounts\",\"Output\":\"=== CONT  TestSmokeSeedDeterministicCounts\\n\"}\n{\"Time\":\"2027-01-01T22:45:56.1874748+08:00\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Test\":\"TestSmokeSeedDeterministicCounts\",\"Output\":\"--- PASS: TestSmokeSeedDeterministicCounts (2.64s)\\n\"}\n{\"Time\":\"2027-01-01T22:45:56.1879075+08:00\",\"Action\":\"pass\",\"Package\":\"belfry/tests\",\"Test\":\"TestSmokeSeedDeterministicCounts\",\"Elapsed\":2.64}\n{\"Time\":\"2027-01-01T22:45:56.1879075+08:00\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Output\":\"FAIL\\n\"}\n{\"Time\":\"2027-01-01T22:45:56.9738951+08:00\",\"Action\":\"output\",\"Package\":\"belfry/tests\",\"Output\":\"FAIL\\tbelfry/tests\\t37.498s\\n\"}\n{\"Time\":\"2027-01-01T22:45:56.9745337+08:00\",\"Action\":\"fail\",\"Package\":\"belfry/tests\",\"Elapsed\":37.498}\n\n"
+}

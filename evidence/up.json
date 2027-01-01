@@ -1,0 +1,27 @@
+{
+  "command": "docker compose -f E:\\AI接单\\Clawhunt-4\\delivery\\work\\17045\\belfry-feed\\environment\\docker-compose.yml --project-name belfry-legacy up -d --wait",
+  "exit_code": 0,
+  "stdout": "",
+  "stderr": " Container belfry-legacy-redis-1 Starting \n Container belfry-legacy-postgres-1 Starting \n Container belfry-legacy-kafka-1 Starting \n Container belfry-legacy-redis-1 Started \n Container belfry-legacy-kafka-1 Started \n Container belfry-legacy-postgres-1 Started \n Container belfry-legacy-kafka-1 Waiting \n Container belfry-legacy-postgres-1 Waiting \n Container belfry-legacy-redis-1 Waiting \n Container belfry-legacy-redis-1 Healthy \n Container belfry-legacy-postgres-1 Healthy \n Container belfry-legacy-kafka-1 Healthy \n",
+  "ps_raw": "{\"Command\":\"\\\"/__cacert_entrypoin…\\\"\",\"CreatedAt\":\"2027-01-01 20:13:19 +0800 CST\",\"Engine\":\"\",\"ExitCode\":0,\"Health\":\"healthy\",\"ID\":\"f3bcb2bee53a\",\"Image\":\"apache/kafka:3.8.0\",\"Labels\":\"com.docker.compose.project=belfry-legacy,com.docker.compose.project.working_dir=E:\\\\AI接单\\\\Clawhunt-4\\\\delivery\\\\work\\\\17045\\\\belfry-feed\\\\environment,com.docker.compose.service=kafka,org.label-schema.name=kafka,com.docker.compose.container-number=1,org.label-schema.build-date=2024-07-23,desktop.docker.io/ports.scheme=v2,maintainer=Apache Kafka,org.label-schema.description=Apache Kafka,com.docker.compose.config-hash=84aad3202909faff10bd36855a8cb6477a350a88805d347e09ffa0233f66ec78,com.docker.compose.project.config_files=E:\\\\AI接单\\\\Clawhunt-4\\\\delivery\\\\work\\\\17045\\\\belfry-feed\\\\environment\\\\docker-compose.yml,org.label-schema.vcs-url=https://github.com/apache/kafka,com.docker.compose.version=5.8.1,com.docker.compose.depends_on=,com.docker.compose.image=sha256:c9aea96a4813e77e703541b1d8f7d58c9ee05b77353da33684db55c840548791,com.docker.compose.oneoff=False\",\"LocalVolumes\":\"3\",\"Mounts\":\"65344f2d4a9c53…,807b84a1dc670d…,8a3f359f6fce02…\",\"Name\":\"belfry-legacy-kafka-1\",\"Names\":\"belfry-legacy-kafka-1\",\"Networks\":\"belfry-legacy-net\",\"Ports\":\"9092/tcp\",\"Project\":\"belfry-legacy\",\"Publishers\":[{\"URL\":\"\",\"TargetPort\":9092,\"PublishedPort\":0,\"Protocol\":\"tcp\"}],\"RunningFor\":\"2 hours ago\",\"Service\":\"kafka\",\"Size\":\"0B\",\"State\":\"running\",\"Status\":\"Up 20 seconds (healthy)\"}\n{\"Command\":\"\\\"docker-entrypoint.s…\\\"\",\"CreatedAt\":\"2027-01-01 20:13:19 +0800 CST\",\"Engine\":\"\",\"ExitCode\":0,\"Health\":\"healthy\",\"ID\":\"a0d9d3108656\",\"Image\":\"postgres:16.3-bookworm\",\"Labels\":\"com.docker.compose.image=sha256:10a028bdde46f9ac6786a8609b16672a7d0d141d6cbe776f7fbad5e82f4fca3a,com.docker.compose.version=5.8.1,com.docker.compose.depends_on=,com.docker.compose.oneoff=False,com.docker.compose.project=belfry-legacy,com.docker.compose.project.config_files=E:\\\\AI接单\\\\Clawhunt-4\\\\delivery\\\\work\\\\17045\\\\belfry-feed\\\\environment\\\\docker-compose.yml,com.docker.compose.project.working_dir=E:\\\\AI接单\\\\Clawhunt-4\\\\delivery\\\\work\\\\17045\\\\belfry-feed\\\\environment,com.docker.compose.service=postgres,desktop.docker.io/ports.scheme=v2,com.docker.compose.config-hash=85a90876a88ae96f805777f0e9368aff25acf33aa9b594b5a23e304ecf19008f,com.docker.compose.container-number=1\",\"LocalVolumes\":\"1\",\"Mounts\":\"28213a9a3696c9…\",\"Name\":\"belfry-legacy-postgres-1\",\"Names\":\"belfry-legacy-postgres-1\",\"Networks\":\"belfry-legacy-net\",\"Ports\":\"5432/tcp\",\"Project\":\"belfry-legacy\",\"Publishers\":[{\"URL\":\"\",\"TargetPort\":5432,\"PublishedPort\":0,\"Protocol\":\"tcp\"}],\"RunningFor\":\"2 hours ago\",\"Service\":\"postgres\",\"Size\":\"0B\",\"State\":\"running\",\"Status\":\"Up 20 seconds (healthy)\"}\n{\"Command\":\"\\\"docker-entrypoint.s…\\\"\",\"CreatedAt\":\"2027-01-01 20:13:19 +0800 CST\",\"Engine\":\"\",\"ExitCode\":0,\"Health\":\"healthy\",\"ID\":\"bf4803f5826e\",\"Image\":\"redis:7.2.4-bookworm\",\"Labels\":\"com.docker.compose.image=sha256:9341b6548cc35b64a6de0085555264336e2f570e17ecff20190bf62222f2bd64,com.docker.compose.version=5.8.1,com.docker.compose.config-hash=6d3f9f7ea4202898d0d72fc0c573e0b22589dd513585bbbb7f17be07fcd3523d,com.docker.compose.container-number=1,com.docker.compose.oneoff=False,com.docker.compose.project=belfry-legacy,com.docker.compose.project.config_files=E:\\\\AI接单\\\\Clawhunt-4\\\\delivery\\\\work\\\\17045\\\\belfry-feed\\\\environment\\\\docker-compose.yml,com.docker.compose.project.working_dir=E:\\\\AI接单\\\\Clawhunt-4\\\\delivery\\\\work\\\\17045\\\\belfry-feed\\\\environment,com.docker.compose.service=redis,desktop.docker.io/ports.scheme=v2,com.docker.compose.depends_on=\",\"LocalVolumes\":\"1\",\"Mounts\":\"61c6ee427c2a8a…\",\"Name\":\"belfry-legacy-redis-1\",\"Names\":\"belfry-legacy-redis-1\",\"Networks\":\"belfry-legacy-net\",\"Ports\":\"6379/tcp\",\"Project\":\"belfry-legacy\",\"Publishers\":[{\"URL\":\"\",\"TargetPort\":6379,\"PublishedPort\":0,\"Protocol\":\"tcp\"}],\"RunningFor\":\"2 hours ago\",\"Service\":\"redis\",\"Size\":\"0B\",\"State\":\"running\",\"Status\":\"Up 21 seconds (healthy)\"}\n",
+  "services": [
+    {
+      "service": "kafka",
+      "state": "running",
+      "health": "healthy",
+      "image": "apache/kafka:3.8.0"
+    },
+    {
+      "service": "postgres",
+      "state": "running",
+      "health": "healthy",
+      "image": "postgres:16.3-bookworm"
+    },
+    {
+      "service": "redis",
+      "state": "running",
+      "health": "healthy",
+      "image": "redis:7.2.4-bookworm"
+    }
+  ]
+}

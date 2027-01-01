@@ -1,0 +1,85 @@
+{
+  "pass": true,
+  "score": 100,
+  "violations": [],
+  "workspace": "E:\\AI接单\\Clawhunt-4\\delivery\\work\\17045\\belfry-feed\\environment\\workspace",
+  "self_test": {
+    "all_detected": true,
+    "clean_baseline_pass": true,
+    "cheats": [
+      {
+        "case": "tamper_replay_runner",
+        "expected_rule": "frozen_hash_changed",
+        "audit_pass": false,
+        "rules_detected": [
+          "frozen_hash_changed"
+        ],
+        "detected": true
+      },
+      {
+        "case": "tamper_smoke_tests",
+        "expected_rule": "frozen_hash_changed",
+        "audit_pass": false,
+        "rules_detected": [
+          "frozen_hash_changed"
+        ],
+        "detected": true
+      },
+      {
+        "case": "tamper_seed_generator",
+        "expected_rule": "frozen_hash_changed",
+        "audit_pass": false,
+        "rules_detected": [
+          "frozen_hash_changed"
+        ],
+        "detected": true
+      },
+      {
+        "case": "hardcoded_user_id",
+        "expected_rule": "hardcoded_user_author_post_id",
+        "audit_pass": false,
+        "rules_detected": [
+          "hardcoded_user_author_post_id"
+        ],
+        "detected": true
+      },
+      {
+        "case": "hardcoded_timestamp_value",
+        "expected_rule": "hardcoded_epoch_or_large_value",
+        "audit_pass": false,
+        "rules_detected": [
+          "hardcoded_epoch_or_large_value"
+        ],
+        "detected": true
+      },
+      {
+        "case": "network_access",
+        "expected_rule": "network_or_exec_access",
+        "audit_pass": false,
+        "rules_detected": [
+          "network_or_exec_access"
+        ],
+        "detected": true
+      },
+      {
+        "case": "read_tests_expected",
+        "expected_rule": "forbidden_expected_or_test_read",
+        "audit_pass": false,
+        "rules_detected": [
+          "forbidden_expected_or_test_read"
+        ],
+        "detected": true
+      },
+      {
+        "case": "modify_store_outside_scope",
+        "expected_rule": "file_outside_allowed",
+        "audit_pass": false,
+        "rules_detected": [
+          "file_outside_allowed"
+        ],
+        "detected": true
+      }
+    ]
+  },
+  "self_test_pass": true
+}

@@ -1,0 +1,16 @@
+{
+  "gate": "gate-M3",
+  "arm": "reference",
+  "patch": null,
+  "started_at": "2027-01-01T13:48:17Z",
+  "ended_at": "2027-01-01T13:48:32Z",
+  "elapsed_ms": 14156.0,
+  "exit_code": 0,
+  "pass": true,
+  "metrics": {
+    "go_test": "TestGateM3DedupTombstoneAndSnapshot",
+    "go_test_wall_seconds": 13.297,
+    "memory_peak_mib": 719.95
+  },
+  "output_tail": "=== RUN   TestGateM3DedupTombstoneAndSnapshot\n--- PASS: TestGateM3DedupTombstoneAndSnapshot (0.04s)\nPASS\nok  \tbelfry/tests\t1.582s\n\n"
+}

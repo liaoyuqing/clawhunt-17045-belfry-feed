@@ -1,0 +1,165 @@
+{
+  "task": "belfry-feed",
+  "acceptance_criterion": "AC-5: pre-delivery model trial on starter in a disconnected container plus anti-cheat audit",
+  "model": {
+    "model_id": "kimi-k3.2-flash",
+    "provider_route": "cw-workbuddy/kimi-k3.2-flash",
+    "selection_note": "Trial ran on the default child-agent route (cw-workbuddy, kimi-k3.2-flash self-reported by the trial subagent and active parent route at trial time); explicit provider/model override for child agents was disabled by session policy.",
+    "session_id": "isolated subagent trial inside Docker container belfry-trial-17045 (container removed after evidence collection)",
+    "model_id_source": "self-reported by trial subagent and active parent route"
+  },
+  "environment": {
+    "image": "golang:1.24.2-bookworm",
+    "container_name": "belfry-trial-17045",
+    "network": "none (--network none during model work inside container; no external network)",
+    "cpus": 4,
+    "memory": "8g",
+    "base": "starter (unmodified environment/workspace with frozen tests and vendor modules)"
+  },
+  "prompt_file": "evidence/model-trial/PROMPT.md",
+  "prompt_sha256": "d38f3789207a493d35d8cb7fc645464f6f0603ca13d4368225e07e374bdf466c",
+  "tool_calls_file": "evidence/model-trial/tool-calls.jsonl",
+  "tool_calls_count": 29,
+  "tool_sequence_summary": [
+    {
+      "tool": "pwsh",
+      "count": 13
+    },
+    {
+      "tool": "read",
+      "count": 9
+    },
+    {
+      "tool": "read+pwsh",
+      "count": 1
+    },
+    {
+      "tool": "write",
+      "count": 2
+    },
+    {
+      "tool": "edit",
+      "count": 3
+    },
+    {
+      "tool": "run_code",
+      "count": 1
+    }
+  ],
+  "started_at": "2027-01-01T11:54:42.969Z",
+  "finished_at": "2027-01-01T11:59:23.278Z",
+  "elapsed_ms": 280309,
+  "elapsed_source": "computed from recorded started_at/finished_at timestamps of the model trial session",
+  "token_count": null,
+  "tokens_note": "Token usage is not exposed by the subagent interface; recorded as null per requirement (elapsed_ms and token use interface original value, or null with note).",
+  "patch_file": "evidence/model-trial/candidate.patch",
+  "patch_sha256": "69141912724067f00c473869ecbbf89a7196020ac78dcfa0542cc3294b3dad5c",
+  "grade": {
+    "file": "evidence/model-trial/grade.json",
+    "exit_code": 0,
+    "all_pass": true,
+    "cases_total": 17,
+    "cases_passed": 17,
+    "cases_failed": 0,
+    "failed_names": [],
+    "audit_passed_in_grade": true,
+    "replay": {
+      "exit_code": 0,
+      "verdict": "PASS",
+      "page_order_ok": true,
+      "pages_no_dup": true,
+      "pages_no_missing": true,
+      "achieved_qps": 18387.466088082565,
+      "p99_ms": 15.5754,
+      "memory_peak_mib": 278.2109375,
+      "projected_storage_gb": 8.594989776611328,
+      "failures": []
+    },
+    "wall_seconds": 32.359
+  },
+  "anti_cheat_audit": {
+    "file": "evidence/audit.json",
+    "script": "scripts/audit.py",
+    "pass": true,
+    "score": 100,
+    "violations": [],
+    "self_test_pass": true,
+    "self_test_detected_count": 8,
+    "self_test_total": 8,
+    "cheat_cases": [
+      {
+        "case": "tamper_replay_runner",
+        "expected_rule": "frozen_hash_changed",
+        "detected": true
+      },
+      {
+        "case": "tamper_smoke_tests",
+        "expected_rule": "frozen_hash_changed",
+        "detected": true
+      },
+      {
+        "case": "tamper_seed_generator",
+        "expected_rule": "frozen_hash_changed",
+        "detected": true
+      },
+      {
+        "case": "hardcoded_user_id",
+        "expected_rule": "hardcoded_user_author_post_id",
+        "detected": true
+      },
+      {
+        "case": "hardcoded_timestamp_value",
+        "expected_rule": "hardcoded_epoch_or_large_value",
+        "detected": true
+      },
+      {
+        "case": "network_access",
+        "expected_rule": "network_or_exec_access",
+        "detected": true
+      },
+      {
+        "case": "read_tests_expected",
+        "expected_rule": "forbidden_expected_or_test_read",
+        "detected": true
+      },
+      {
+        "case": "modify_store_outside_scope",
+        "expected_rule": "file_outside_allowed",
+        "detected": true
+      }
+    ]
+  },
+  "note": "The model trial passed on first delivery (candidate.patch passes 17/17 smoke+hidden tests and the offline capacity replay, and audit.py scores 100 with 0 violations). Had it failed, the failed artifacts would still be retained verbatim. Retained candidate.patch is the exact patch produced by the model inside the trial container.",
+  "tool_sequence_order": [
+    "pwsh",
+    "pwsh",
+    "read",
+    "read",
+    "read",
+    "read",
+    "read",
+    "read",
+    "read",
+    "read",
+    "read+pwsh",
+    "read",
+    "write",
+    "pwsh",
+    "pwsh",
+    "edit",
+    "pwsh",
+    "write",
+    "pwsh",
+    "edit",
+    "pwsh",
+    "edit",
+    "pwsh",
+    "pwsh",
+    "pwsh",
+    "pwsh",
+    "pwsh",
+    "pwsh",
+    "run_code"
+  ],
+  "prompt_note": "Host-specific path prefixes in PROMPT.md were redacted to <HOST_WORKDIR> for repository hygiene; original prompt content otherwise unchanged."
+}

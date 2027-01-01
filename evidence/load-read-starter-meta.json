@@ -1,0 +1,34 @@
+{
+  "command_profile": "read",
+  "arm": "starter",
+  "exit_code": 1,
+  "wall_seconds": 393.672,
+  "image": "golang:1.24.2-bookworm",
+  "cpus": 4,
+  "memory": "8g",
+  "network": "belfry-legacy-net",
+  "pg_dsn_host": "postgres",
+  "redis_addr": "redis:6379",
+  "kafka_brokers": "kafka:9092",
+  "stderr_tail": "exit status 1\n",
+  "verdict": "FAIL",
+  "metrics": {
+    "achieved_qps": 2.114884550290862,
+    "p50_ms": 30062.02516,
+    "p99_ms": 30162.072234,
+    "memory_peak_mib": 5212.363555908203,
+    "page_order_ok": false,
+    "pages_no_dup": false,
+    "unbounded_reads": 50,
+    "table_reads_per_query": 0.78125,
+    "kafka_produced": 0,
+    "kafka_consumed": 0,
+    "write_posts": 0,
+    "inbox_rows": 1510000
+  },
+  "failures": [
+    "correctness: 100-page walk mismatch or page errors",
+    "recall: unbounded=50 archive_loaded=23000"
+  ],
+  "note": "Legacy PG stack is a load-replay measurement; exit code reflects replay correctness (100-page order, bounded recall, memory, Kafka completeness), while make grade enforces the offline 10k-QPS/p99/120GB capacity gates."
+}

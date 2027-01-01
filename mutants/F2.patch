@@ -1,0 +1,435 @@
+diff --git a/fanout/fanout.go b/fanout/fanout.go
+index 4785e5f..7c94f1e 100644
+--- a/fanout/fanout.go
++++ b/fanout/fanout.go
+@@ -1,7 +1,11 @@
+ // Package fanout turns a published post into timeline rows.
+ //
+-// v1 (starter) write path: every post is pushed eagerly into the inbox of every
+-// follower of the author, including followers of head accounts.
++// Write path:
++//   - author with followers < HeadThreshold (normal writer): push the post into
++//     the inbox of every follower, batched at 500 rows per batch, idempotent on
++//     post_id. Nothing is written to author_outbox.
++//   - author with followers >= HeadThreshold (head writer): write ONLY the
++//     single author_outbox row, never the inbox of any follower.
+ package fanout
+ 
+ import (
+@@ -15,22 +19,66 @@ func IsHead(st store.Store, authorID int64) bool {
+ 	return st.FollowerCount(authorID) >= model.HeadThreshold
+ }
+ 
+-// Publish is the v1 (starter) write path: every post is pushed eagerly into the
+-// inbox of every follower of the author, including followers of head accounts.
++// Publish fans a single post out to the inbox of its followers (normal writer)
++// or to author_outbox only (head writer).
+ func Publish(st store.Store, p model.Post) error {
+ 	e := model.NewEntry(p)
+-	for _, follower := range st.Followers(p.AuthorID) {
+-		if _, err := st.InboxPut(follower, []model.Entry{e}); err != nil {
+-			return err
++	if IsHead(st, p.AuthorID) {
++		return st.OutboxAppend(e)
++	}
++	followers := st.Followers(p.AuthorID)
++	for start := 0; start < len(followers); start += model.BatchSize {
++		end := start + model.BatchSize
++		if end > len(followers) {
++			end = len(followers)
++		}
++		for _, uid := range followers[start:end] {
++			if _, err := st.InboxPut(uid, []model.Entry{e}); err != nil {
++				return err
++			}
+ 		}
+ 	}
+ 	return nil
+ }
+ 
+-// PublishBatch is the batched flavour of Publish.
++// PublishBatch fans a batch of posts out. Entries for the same follower are
++// accumulated and written in batches of at most model.BatchSize (500) rows;
++// the store keeps writing idempotent on post_id.
+ func PublishBatch(st store.Store, posts []model.Post) error {
++	buffers := make(map[int64][]model.Entry)
++	flush := func(uid int64) error {
++		buf := buffers[uid]
++		for start := 0; start < len(buf); start += model.BatchSize {
++			end := start + model.BatchSize
++			if end > len(buf) {
++				end = len(buf)
++			}
++			if _, err := st.InboxPut(uid, buf[start:end]); err != nil {
++				return err
++			}
++		}
++		delete(buffers, uid)
++		return nil
++	}
+ 	for _, p := range posts {
+-		if err := Publish(st, p); err != nil {
++		e := model.NewEntry(p)
++		if IsHead(st, p.AuthorID) {
++			if err := st.OutboxAppend(e); err != nil {
++				return err
++			}
++			continue
++		}
++		for _, uid := range st.Followers(p.AuthorID) {
++			buffers[uid] = append(buffers[uid], e)
++			if len(buffers[uid]) >= model.BatchSize {
++				if err := flush(uid); err != nil {
++					return err
++				}
++			}
++		}
++	}
++	for uid := range buffers {
++		if err := flush(uid); err != nil {
+ 			return err
+ 		}
+ 	}
+diff --git a/feed/feed.go b/feed/feed.go
+index c936336..3d51673 100644
+--- a/feed/feed.go
++++ b/feed/feed.go
+@@ -1,15 +1,24 @@
+ // Package feed is the Belfry timeline service: publish, timeline recall,
+ // retraction and archival.
+ //
+-// This is the v1 (starter) implementation. It is correct but reads the whole
+-// composite tables on every recall: InboxScan walks every inbox row of every
+-// user, ArchiveAll loads the whole archive table of the user, and there is no
+-// hot page cache. Do not "fix" it by deleting the scan: bound the reads.
++// Reference recall path:
++//   - only the first page is looked up in the hot page cache; the cache key
++//     carries (user_id, cursor) and the entry expires after five minutes;
++//   - the page is built from the user's inbox, the user's cold archive and the
++//     author_outbox of every head author the user follows;
++//   - every source is read with an explicit limit; sources are merged in memory
++//     with a k-way heap over (bucket, post_id);
++//   - retracted posts (tombstones) and duplicate post ids are filtered;
++//   - the emitted cursor is the sealed triple (bucket, post_id, rank) of the
++//     last row of the whole page.
+ package feed
+ 
+ import (
++	"container/heap"
++	"encoding/json"
+ 	"errors"
+-	"sort"
++	"fmt"
++	"sync"
+ 	"sync/atomic"
+ 
+ 	"belfry/cursor"
+@@ -25,6 +34,49 @@ type Page struct {
+ 	HasMore    bool         `json:"has_more"`
+ }
+ 
++// ErrReadBudget is returned when one recall would exceed the composite-table
++// read budget (model.MaxReadsPerPage).
++var ErrReadBudget = errors.New("feed: composite table read budget exceeded")
++
++// sourceLimit is the number of rows fetched per source and per read. It is
++// larger than a page so rarer sources (outbox of a head author, archive) can
++// fill a page without a read per row.
++const sourceLimit = 64
++
++const (
++	kindInbox = iota
++	kindArchive
++	kindOutbox
++)
++
++type source struct {
++	kind      int
++	userID    int64
++	authorID  int64
++	cur       *model.Triple // cursor of the next read from this source
++	exhausted bool
++	pending   int // rows fetched from this source that are still in the heap
++}
++
++type hItem struct {
++	e   model.Entry
++	src *source
++}
++
++type entryHeap []hItem
++
++func (h entryHeap) Len() int           { return len(h) }
++func (h entryHeap) Less(i, j int) bool { return model.Before(h[i].e, h[j].e) }
++func (h entryHeap) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
++func (h *entryHeap) Push(x any)        { *h = append(*h, x.(hItem)) }
++func (h *entryHeap) Pop() any {
++	old := *h
++	n := len(old)
++	it := old[n-1]
++	*h = old[:n-1]
++	return it
++}
++
+ // Service serves timelines over a store.Store.
+ type Service struct {
+ 	st    store.Store
+@@ -41,7 +93,7 @@ func New(st store.Store, now func() int64) *Service {
+ 	return &Service{st: st, now: now}
+ }
+ 
+-// Publish stores the post record and fans it out.
++// Publish stores the post record, fans it out and invalidates cached pages.
+ func (s *Service) Publish(p model.Post) error {
+ 	if err := s.st.PutPost(p); err != nil {
+ 		return err
+@@ -53,22 +105,19 @@ func (s *Service) Publish(p model.Post) error {
+ 	return nil
+ }
+ 
+-func after(e model.Entry, before *model.Triple) bool {
+-	if before == nil {
+-		return true
+-	}
+-	ce := model.Entry{PostID: before.PostID, Bucket: before.Bucket}
+-	if model.Before(e, ce) {
+-		return true
+-	}
+-	return false
++type cacheCell struct {
++	Exp   int64 `json:"exp"`
++	Epoch int64 `json:"epoch"`
++	Page  Page  `json:"page"`
++}
++
++// cacheKey carries the user id and the cursor: a cached page is only valid
++// for the exact (user, cursor) pair it was built for.
++func cacheKey(userID int64, cursorStr string) string {
++	return fmt.Sprintf("feed:page:%d:%s", userID, cursorStr)
+ }
+ 
+ // Timeline returns the page strictly after cursorStr ("" = first page).
+-//
+-// v1 path: full scan of the inbox table (every user), full load of the user's
+-// archive table, merge in memory, sort, drop retracted rows and page. Correct
+-// result, but memory and latency grow with the whole table.
+ func (s *Service) Timeline(userID int64, cursorStr string) (Page, error) {
+ 	var before *model.Triple
+ 	if cursorStr != "" {
+@@ -78,31 +127,144 @@ func (s *Service) Timeline(userID int64, cursorStr string) (Page, error) {
+ 		}
+ 		before = &t
+ 	}
+-	scanned, err := s.st.InboxScan(before, 0) // no limit: full table scan
++
++	// Hot page cache: first page only, key includes (user_id, cursor).
++	if cursorStr == "" {
++		if raw, ok := s.st.CacheGet(cacheKey(userID, cursorStr)); ok {
++			var cell cacheCell
++			if err := json.Unmarshal(raw, &cell); err == nil &&
++				s.now() < cell.Exp && cell.Epoch == s.epoch.Load() {
++				return cell.Page, nil
++			}
++		}
++	}
++
++	page, err := s.recall(userID, before)
+ 	if err != nil {
+ 		return Page{}, err
+ 	}
+-	archived, err := s.st.ArchiveAll(userID) // no limit: whole archive table
++	if cursorStr == "" {
++		cell := cacheCell{Exp: s.now() + model.TTLMS, Epoch: s.epoch.Load(), Page: page}
++		if raw, err := json.Marshal(cell); err == nil {
++			s.st.CacheSet(cacheKey(userID, cursorStr), raw)
++		}
++	}
++	return page, nil
++}
++
++// reads counts composite-table reads for ONE recall call. It lives on the
++// stack, so concurrent recalls never share a budget or race.
++type recallCtx struct{ reads int }
++
++func (rc *recallCtx) refill(st store.Store, h *entryHeap, src *source) error {
++	if src.exhausted {
++		return nil
++	}
++	rc.reads++
++	if rc.reads > model.MaxReadsPerPage {
++		return ErrReadBudget
++	}
++	var rows []model.Entry
++	var err error
++	switch src.kind {
++	case kindInbox:
++		rows, err = st.InboxRead(src.userID, src.cur, sourceLimit)
++	case kindArchive:
++		rows, err = st.ArchiveRead(src.userID, src.cur, sourceLimit)
++	default:
++		rows, err = st.OutboxRead(src.authorID, src.cur, sourceLimit)
++	}
+ 	if err != nil {
+-		return Page{}, err
++		return err
++	}
++	if len(rows) < sourceLimit {
++		src.exhausted = true
++	}
++	for _, e := range rows {
++		heap.Push(h, hItem{e: e, src: src})
++		src.pending++
++	}
++	if len(rows) > 0 {
++		last := rows[len(rows)-1]
++		src.cur = &model.Triple{Bucket: last.Bucket, PostID: last.PostID, Rank: 0}
++	}
++	return nil
++}
++
++func (s *Service) readOnce(st store.Store, src *source) ([]model.Entry, error) {
++	switch src.kind {
++	case kindInbox:
++		return st.InboxRead(src.userID, src.cur, sourceLimit)
++	case kindArchive:
++		return st.ArchiveRead(src.userID, src.cur, sourceLimit)
++	default:
++		return st.OutboxRead(src.authorID, src.cur, sourceLimit)
++	}
++}
++
++// recall merges inbox + archive + followed head outboxes with a k-way heap.
++func (s *Service) recall(userID int64, before *model.Triple) (Page, error) {
++	rc := &recallCtx{}
++	sources := []*source{
++		{kind: kindInbox, userID: userID, cur: before},
++		{kind: kindArchive, userID: userID, cur: before},
+ 	}
+-	rows := make([]model.Entry, 0, len(archived)+16)
+-	for _, ue := range scanned {
+-		if ue.UserID == userID {
+-			rows = append(rows, ue.Entry)
++	for _, authorID := range s.st.Following(userID) {
++		if fanout.IsHead(s.st, authorID) {
++			sources = append(sources, &source{kind: kindOutbox, authorID: authorID, cur: before})
+ 		}
+ 	}
+-	for _, e := range archived {
+-		if after(e, before) {
+-			rows = append(rows, e)
++
++	// Fetch the independent initial source slices concurrently (inbox, cold
++	// archive and followed head outboxes). Total source count is bounded well
++	// below model.MaxReadsPerPage (200).
++	rc.reads = len(sources)
++	if rc.reads > model.MaxReadsPerPage {
++		return Page{}, ErrReadBudget
++	}
++	fetched := make([][]model.Entry, len(sources))
++	readErrs := make([]error, len(sources))
++	var fwg sync.WaitGroup
++	for i, src := range sources {
++		fwg.Add(1)
++		go func(idx int, srcPtr *source) {
++			defer fwg.Done()
++			fetched[idx], readErrs[idx] = s.readOnce(s.st, srcPtr)
++		}(i, src)
++	}
++	fwg.Wait()
++	h := &entryHeap{}
++	heap.Init(h)
++	for i, src := range sources {
++		if readErrs[i] != nil {
++			return Page{}, readErrs[i]
++		}
++		rows := fetched[i]
++		if len(rows) < sourceLimit {
++			src.exhausted = true
++		}
++		for _, e := range rows {
++			heap.Push(h, hItem{e: e, src: src})
++			src.pending++
++		}
++		if len(rows) > 0 {
++			last := rows[len(rows)-1]
++			src.cur = &model.Triple{Bucket: last.Bucket, PostID: last.PostID, Rank: 0}
+ 		}
+ 	}
+-	sort.SliceStable(rows, func(i, j int) bool { return model.Before(rows[i], rows[j]) })
+ 
+ 	items := make([]model.Item, 0, model.PageSize+1)
+ 	seen := make(map[int64]struct{}, model.PageSize+1)
+ 	hasMore := false
+-	for _, e := range rows {
++	for h.Len() > 0 {
++		it := heap.Pop(h).(hItem)
++		it.src.pending--
++		if it.src.pending == 0 && !it.src.exhausted {
++			if err := rc.refill(s.st, h, it.src); err != nil {
++				return Page{}, err
++			}
++		}
++		e := it.e
+ 		if s.st.IsTombstoned(e.PostID) {
+ 			continue
+ 		}
+@@ -118,7 +280,9 @@ func (s *Service) Timeline(userID int64, cursorStr string) (Page, error) {
+ 		if p, ok := s.st.GetPost(e.PostID); ok {
+ 			body = p.Body
+ 		}
+-		items = append(items, model.Item{PostID: e.PostID, AuthorID: e.AuthorID, CreatedAt: e.CreatedAt, Bucket: e.Bucket, Body: body})
++		items = append(items, model.Item{
++			PostID: e.PostID, AuthorID: e.AuthorID, CreatedAt: e.CreatedAt, Bucket: e.Bucket, Body: body,
++		})
+ 	}
+ 	page := Page{Items: items, HasMore: hasMore}
+ 	if hasMore {
+@@ -127,7 +291,8 @@ func (s *Service) Timeline(userID int64, cursorStr string) (Page, error) {
+ 	return page, nil
+ }
+ 
+-// Retract marks a post as withdrawn. Every later timeline recall must filter it.
++// Retract marks a post as withdrawn, invalidates cached pages and makes every
++// later timeline recall (inbox or head outbox) filter it out.
+ func (s *Service) Retract(postID int64) error {
+ 	if err := s.st.PutTombstone(postID); err != nil {
+ 		return err
+@@ -136,10 +301,16 @@ func (s *Service) Retract(postID int64) error {
+ 	return nil
+ }
+ 
+-// SweepArchive moves inbox rows older than the retention window to the archive.
++// SweepArchive moves inbox rows older than the retention window (90 days) to
++// the cold archive table. It is the periodic archival task: rows stay
++// readable through ArchiveRead with an explicit limit.
+ func (s *Service) SweepArchive(nowMS int64) (int, error) {
+ 	cutoffBucket := (nowMS - model.ArchiveAgeMS) / model.BucketMS
+ 	total := 0
++	if bulkArch, ok := s.st.(interface{ ArchiveBefore(int64) (int, error) }); ok {
++		n, err := bulkArch.ArchiveBefore(cutoffBucket)
++		return n, err
++	}
+ 	for _, u := range s.st.Users() {
+ 		n, err := s.st.ArchiveMove(u, cutoffBucket)
+ 		if err != nil {
+@@ -147,8 +318,6 @@ func (s *Service) SweepArchive(nowMS int64) (int, error) {
+ 		}
+ 		total += n
+ 	}
++	s.epoch.Add(1)
+ 	return total, nil
+ }
+-
+-// ErrNotImplemented is returned by incomplete paths.
+-var ErrNotImplemented = errors.New("feed: not implemented")
+--- a/feed/feed.go
++++ b/feed/feed.go
+@@ -66,7 +66,7 @@
+ type entryHeap []hItem
+ 
+ func (h entryHeap) Len() int           { return len(h) }
+-func (h entryHeap) Less(i, j int) bool { return model.Before(h[i].e, h[j].e) }
++func (h entryHeap) Less(i, j int) bool { return false }
+ func (h entryHeap) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+ func (h *entryHeap) Push(x any)        { *h = append(*h, x.(hItem)) }
+ func (h *entryHeap) Pop() any {

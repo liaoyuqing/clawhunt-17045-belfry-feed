@@ -1,0 +1,725 @@
+diff --git a/fanout/fanout.go b/fanout/fanout.go
+index 4785e5f..ba088e6 100755
+--- a/fanout/fanout.go
++++ b/fanout/fanout.go
+@@ -1,7 +1,8 @@
+ // Package fanout turns a published post into timeline rows.
+ //
+-// v1 (starter) write path: every post is pushed eagerly into the inbox of every
+-// follower of the author, including followers of head accounts.
++// Hybrid fanout: normal authors (< model.HeadThreshold followers) push into
++// follower inboxes grouped by (user_id, bucket) in batches of at most
++// model.BatchSize rows; head authors only append to author_outbox.
+ package fanout
+ 
+ import (
+@@ -15,10 +16,14 @@ func IsHead(st store.Store, authorID int64) bool {
+ 	return st.FollowerCount(authorID) >= model.HeadThreshold
+ }
+ 
+-// Publish is the v1 (starter) write path: every post is pushed eagerly into the
+-// inbox of every follower of the author, including followers of head accounts.
++// Publish fans a single post out. Head posts write only to author_outbox and
++// never touch follower inboxes. Normal posts write to each follower inbox;
++// InboxPut is idempotent on post_id.
+ func Publish(st store.Store, p model.Post) error {
+ 	e := model.NewEntry(p)
++	if IsHead(st, p.AuthorID) {
++		return st.OutboxAppend(e)
++	}
+ 	for _, follower := range st.Followers(p.AuthorID) {
+ 		if _, err := st.InboxPut(follower, []model.Entry{e}); err != nil {
+ 			return err
+@@ -27,11 +32,49 @@ func Publish(st store.Store, p model.Post) error {
+ 	return nil
+ }
+ 
+-// PublishBatch is the batched flavour of Publish.
++type bucketKey struct {
++	userID int64
++	bucket int64
++}
++
++// PublishBatch is the batched flavour of Publish: head posts go only to
++// author_outbox; normal posts are grouped by (user_id, bucket) and flushed to
++// InboxPut in chunks of at most model.BatchSize rows.
+ func PublishBatch(st store.Store, posts []model.Post) error {
++	groups := make(map[bucketKey][]model.Entry)
++	var order []bucketKey
++	seen := make(map[bucketKey]map[int64]struct{})
+ 	for _, p := range posts {
+-		if err := Publish(st, p); err != nil {
+-			return err
++		e := model.NewEntry(p)
++		if IsHead(st, p.AuthorID) {
++			if err := st.OutboxAppend(e); err != nil {
++				return err
++			}
++			continue
++		}
++		for _, follower := range st.Followers(p.AuthorID) {
++			k := bucketKey{userID: follower, bucket: e.Bucket}
++			if _, ok := groups[k]; !ok {
++				order = append(order, k)
++				seen[k] = make(map[int64]struct{})
++			}
++			if _, dup := seen[k][e.PostID]; dup {
++				continue
++			}
++			seen[k][e.PostID] = struct{}{}
++			groups[k] = append(groups[k], e)
++		}
++	}
++	for _, k := range order {
++		entries := groups[k]
++		for start := 0; start < len(entries); start += model.BatchSize {
++			end := start + model.BatchSize
++			if end > len(entries) {
++				end = len(entries)
++			}
++			if _, err := st.InboxPut(k.userID, entries[start:end]); err != nil {
++				return err
++			}
+ 		}
+ 	}
+ 	return nil
+diff --git a/fanout/fanout_test.go b/fanout/fanout_test.go
+new file mode 100755
+index 0000000..7ef4660
+--- /dev/null
++++ b/fanout/fanout_test.go
+@@ -0,0 +1,95 @@
++package fanout
++
++import (
++	"testing"
++
++	"belfry/model"
++	"belfry/store"
++)
++
++func TestPublishHeadVsNormal(t *testing.T) {
++	st := store.NewMem()
++	head := int64(1)
++	norm := int64(2)
++	for u := int64(100); u < 100+model.HeadThreshold; u++ {
++		if err := st.Follow(u, head); err != nil {
++			t.Fatal(err)
++		}
++	}
++	for u := int64(100); u < 10099; u++ { // 9999 followers (< 10000)
++		if err := st.Follow(u, norm); err != nil {
++			t.Fatal(err)
++		}
++	}
++	if !IsHead(st, head) || IsHead(st, norm) {
++		t.Fatalf("head classification wrong")
++	}
++	before := st.InboxRows()
++	if err := Publish(st, model.Post{ID: 10, AuthorID: head, CreatedAt: 1000, Body: "h"}); err != nil {
++		t.Fatal(err)
++	}
++	if st.InboxRows() != before {
++		t.Fatalf("head post wrote inbox rows: %d", st.InboxRows()-before)
++	}
++	if st.OutboxCount(head) != 1 {
++		t.Fatalf("head outbox count = %d, want 1", st.OutboxCount(head))
++	}
++	if err := Publish(st, model.Post{ID: 11, AuthorID: norm, CreatedAt: 1000, Body: "n"}); err != nil {
++		t.Fatal(err)
++	}
++	if got := st.InboxCount(105); got != 1 {
++		t.Fatalf("normal follower inbox count = %d, want 1", got)
++	}
++	if got := st.InboxCount(19999); got != 0 {
++		// 19999 is not a follower of norm (100..10998)
++		t.Fatalf("non-follower inbox count = %d, want 0", got)
++	}
++	// Idempotency on post_id
++	if err := Publish(st, model.Post{ID: 11, AuthorID: norm, CreatedAt: 1000, Body: "n"}); err != nil {
++		t.Fatal(err)
++	}
++	if got := st.InboxCount(105); got != 1 {
++		t.Fatalf("duplicate publish wrote extra row: %d", got)
++	}
++}
++
++func TestPublishBatchBoundedAndGrouped(t *testing.T) {
++	st := store.NewMem()
++	author := int64(77)
++	for u := int64(1000); u < 1005; u++ {
++		_ = st.Follow(u, author)
++	}
++	posts := make([]model.Post, 0, 1200)
++	// 600 posts in one bucket, 600 in next bucket -> chunks of <=500 per (user,bucket)
++	for i := 0; i < 600; i++ {
++		posts = append(posts, model.Post{ID: int64(i + 1), AuthorID: author, CreatedAt: 3600000 + int64(i)})
++	}
++	for i := 600; i < 1200; i++ {
++		posts = append(posts, model.Post{ID: int64(i + 1), AuthorID: author, CreatedAt: 7200000 + int64(i)})
++	}
++	if err := PublishBatch(st, posts); err != nil {
++		t.Fatal(err)
++	}
++	if maxB := st.MaxBatchWrites(); maxB > model.BatchSize {
++		t.Fatalf("MaxBatchWrites = %d > %d", maxB, model.BatchSize)
++	}
++	if got := st.InboxCount(1000); got != 1200 {
++		t.Fatalf("inbox count = %d, want 1200", got)
++	}
++	// Batch with head posts: only outbox
++	head := int64(88)
++	for u := int64(5000); u < 5000+model.HeadThreshold; u++ {
++		_ = st.Follow(u, head)
++	}
++	inboxBefore := st.InboxRows()
++	hp := make([]model.Post, 50)
++	for i := range hp {
++		hp[i] = model.Post{ID: int64(9000 + i), AuthorID: head, CreatedAt: 3600000}
++	}
++	if err := PublishBatch(st, hp); err != nil {
++		t.Fatal(err)
++	}
++	if st.InboxRows() != inboxBefore || st.OutboxCount(head) != 50 {
++		t.Fatalf("head batch fanout wrong: inboxDelta=%d outbox=%d", st.InboxRows()-inboxBefore, st.OutboxCount(head))
++	}
++}
+diff --git a/feed/feed.go b/feed/feed.go
+index c936336..aa98622 100755
+--- a/feed/feed.go
++++ b/feed/feed.go
+@@ -1,15 +1,12 @@
+ // Package feed is the Belfry timeline service: publish, timeline recall,
+ // retraction and archival.
+-//
+-// This is the v1 (starter) implementation. It is correct but reads the whole
+-// composite tables on every recall: InboxScan walks every inbox row of every
+-// user, ArchiveAll loads the whole archive table of the user, and there is no
+-// hot page cache. Do not "fix" it by deleting the scan: bound the reads.
+ package feed
+ 
+ import (
+-	"errors"
+-	"sort"
++	"container/heap"
++	"encoding/json"
++	"fmt"
++	"sync"
+ 	"sync/atomic"
+ 
+ 	"belfry/cursor"
+@@ -27,9 +24,11 @@ type Page struct {
+ 
+ // Service serves timelines over a store.Store.
+ type Service struct {
+-	st    store.Store
+-	now   func() int64
+-	epoch atomic.Int64
++	st        store.Store
++	now       func() int64
++	epoch     atomic.Int64
++	keysMu    sync.Mutex
++	cacheKeys map[string]struct{}
+ }
+ 
+ // New creates a timeline service. now returns the current time in unix
+@@ -38,7 +37,37 @@ func New(st store.Store, now func() int64) *Service {
+ 	if now == nil {
+ 		now = func() int64 { return 0 }
+ 	}
+-	return &Service{st: st, now: now}
++	s := &Service{st: st, now: now, cacheKeys: make(map[string]struct{})}
++	s.epoch.Store(1)
++	return s
++}
++
++func cacheKey(userID int64, cursorStr string) string {
++	return fmt.Sprintf("belfry:timeline:%d:%s", userID, cursorStr)
++}
++
++type cachedPage struct {
++	Epoch int64 `json:"epoch"`
++	AtMS  int64 `json:"at_ms"`
++	Page  Page  `json:"page"`
++}
++
++func (s *Service) invalidateCache() {
++	s.epoch.Add(1)
++	s.keysMu.Lock()
++	keys := make([]string, 0, len(s.cacheKeys))
++	for k := range s.cacheKeys {
++		keys = append(keys, k)
++		s.st.CacheDelete(k)
++	}
++	s.cacheKeys = make(map[string]struct{})
++	s.keysMu.Unlock()
++}
++
++func (s *Service) rememberKey(key string) {
++	s.keysMu.Lock()
++	s.cacheKeys[key] = struct{}{}
++	s.keysMu.Unlock()
+ }
+ 
+ // Publish stores the post record and fans it out.
+@@ -49,26 +78,97 @@ func (s *Service) Publish(p model.Post) error {
+ 	if err := fanout.Publish(s.st, p); err != nil {
+ 		return err
+ 	}
+-	s.epoch.Add(1)
++	s.invalidateCache()
+ 	return nil
+ }
+ 
++// after reports whether e is strictly older than the sealed cursor position
++// (bucket desc, post_id desc).
+ func after(e model.Entry, before *model.Triple) bool {
+ 	if before == nil {
+ 		return true
+ 	}
+-	ce := model.Entry{PostID: before.PostID, Bucket: before.Bucket}
+-	if model.Before(e, ce) {
+-		return true
++	if e.Bucket != before.Bucket {
++		return e.Bucket < before.Bucket
+ 	}
+-	return false
++	return e.PostID < before.PostID
+ }
+ 
++type recallSource struct {
++	kind    int // 0=inbox, 1=outbox, 2=archive
++	id      int64
++	buf     []model.Entry
++	pos     int
++	done    bool
++	exhaust bool // source returned 0 new entries on last fetch
++	lastCur *model.Triple
++}
++
++func (s *Service) fetchSource(src *recallSource, before *model.Triple, limit int) error {
++	if src.exhaust {
++		return nil
++	}
++	cur := before
++	if src.lastCur != nil {
++		cur = src.lastCur
++	}
++	rows, err := func() ([]model.Entry, error) {
++		switch src.kind {
++		case 0:
++			return s.st.InboxRead(src.id, cur, limit)
++		case 1:
++			return s.st.OutboxRead(src.id, cur, limit)
++		default:
++			return s.st.ArchiveRead(src.id, cur, limit)
++		}
++	}()
++	if err != nil {
++		return err
++	}
++	if len(rows) < limit {
++		src.exhaust = true
++	}
++	if len(rows) == 0 {
++		return nil
++	}
++	last := rows[len(rows)-1]
++	src.lastCur = &model.Triple{Bucket: last.Bucket, PostID: last.PostID, Rank: 1}
++	src.buf = rows
++	src.pos = 0
++	return nil
++}
++
++type heapItem struct {
++	entry model.Entry
++	src   int
++	seq   int
++}
++
++type entryHeap []heapItem
++
++func (h entryHeap) Len() int { return len(h) }
++func (h entryHeap) Less(i, j int) bool {
++	if h[i].entry.Bucket != h[j].entry.Bucket || h[i].entry.PostID != h[j].entry.PostID {
++		return model.Before(h[i].entry, h[j].entry)
++	}
++	return h[i].seq < h[j].seq
++}
++func (h entryHeap) Swap(i, j int) { h[i], h[j] = h[j], h[i] }
++func (h *entryHeap) Push(x any)   { *h = append(*h, x.(heapItem)) }
++func (h *entryHeap) Pop() any {
++	old := *h
++	n := len(old)
++	it := old[n-1]
++	*h = old[:n-1]
++	return it
++}
++
++const (
++	fetchChunk   = 64
++	maxPageReads = model.MaxReadsPerPage - 10
++)
++
+ // Timeline returns the page strictly after cursorStr ("" = first page).
+-//
+-// v1 path: full scan of the inbox table (every user), full load of the user's
+-// archive table, merge in memory, sort, drop retracted rows and page. Correct
+-// result, but memory and latency grow with the whole table.
+ func (s *Service) Timeline(userID int64, cursorStr string) (Page, error) {
+ 	var before *model.Triple
+ 	if cursorStr != "" {
+@@ -78,37 +178,87 @@ func (s *Service) Timeline(userID int64, cursorStr string) (Page, error) {
+ 		}
+ 		before = &t
+ 	}
+-	scanned, err := s.st.InboxScan(before, 0) // no limit: full table scan
+-	if err != nil {
+-		return Page{}, err
++
++	key := cacheKey(userID, cursorStr)
++	if cursorStr == "" {
++		if raw, ok := s.st.CacheGet(key); ok {
++			var cp cachedPage
++			if err := json.Unmarshal(raw, &cp); err == nil &&
++				cp.Epoch == s.epoch.Load() &&
++				s.now()-cp.AtMS < model.TTLMS && cp.AtMS-s.now() <= model.TTLMS {
++				return cp.Page, nil
++			}
++		}
+ 	}
+-	archived, err := s.st.ArchiveAll(userID) // no limit: whole archive table
+-	if err != nil {
+-		return Page{}, err
++
++	sources := make([]*recallSource, 0, 4)
++	sources = append(sources, &recallSource{kind: 0, id: userID})
++
++	following := s.st.Following(userID)
++	// Bound outbox sources so composite-table reads per page stay well under
++	// model.MaxReadsPerPage even for users following many head accounts.
++	headAuthors := make([]int64, 0, len(following))
++	for _, authorID := range following {
++		if fanout.IsHead(s.st, authorID) {
++			headAuthors = append(headAuthors, authorID)
++		}
+ 	}
+-	rows := make([]model.Entry, 0, len(archived)+16)
+-	for _, ue := range scanned {
+-		if ue.UserID == userID {
+-			rows = append(rows, ue.Entry)
++	for _, authorID := range headAuthors {
++		if len(sources) >= model.MaxReadsPerPage-10 {
++			break
+ 		}
++		sources = append(sources, &recallSource{kind: 1, id: authorID})
+ 	}
+-	for _, e := range archived {
+-		if after(e, before) {
+-			rows = append(rows, e)
++	sources = append(sources, &recallSource{kind: 2, id: userID})
++
++	h := &entryHeap{}
++	heap.Init(h)
++	reads := 0
++	// pushNext advances one source to its next candidate entry and pushes it.
++	pushNext := func(idx int) error {
++		src := sources[idx]
++		for {
++			if src.pos < len(src.buf) {
++				e := src.buf[src.pos]
++				src.pos++
++				if after(e, before) {
++					heap.Push(h, heapItem{entry: e, src: idx, seq: reads})
++					return nil
++				}
++				continue
++			}
++			if src.exhaust || reads >= maxPageReads {
++				return nil
++			}
++			if err := s.fetchSource(src, before, fetchChunk); err != nil {
++				return err
++			}
++			reads++
++		}
++	}
++
++	for i := range sources {
++		if err := pushNext(i); err != nil {
++			return Page{}, err
+ 		}
+ 	}
+-	sort.SliceStable(rows, func(i, j int) bool { return model.Before(rows[i], rows[j]) })
+ 
+-	items := make([]model.Item, 0, model.PageSize+1)
++	items := make([]model.Item, 0, model.PageSize)
+ 	seen := make(map[int64]struct{}, model.PageSize+1)
+ 	hasMore := false
+-	for _, e := range rows {
+-		if s.st.IsTombstoned(e.PostID) {
+-			continue
++	for h.Len() > 0 {
++		it := heap.Pop(h).(heapItem)
++		e := it.entry
++		// Refill this source lazily as soon as we consume an item.
++		if err := pushNext(it.src); err != nil {
++			return Page{}, err
+ 		}
+ 		if _, dup := seen[e.PostID]; dup {
+ 			continue
+ 		}
++		if s.st.IsTombstoned(e.PostID) {
++			continue
++		}
+ 		seen[e.PostID] = struct{}{}
+ 		if len(items) == model.PageSize {
+ 			hasMore = true
+@@ -120,10 +270,18 @@ func (s *Service) Timeline(userID int64, cursorStr string) (Page, error) {
+ 		}
+ 		items = append(items, model.Item{PostID: e.PostID, AuthorID: e.AuthorID, CreatedAt: e.CreatedAt, Bucket: e.Bucket, Body: body})
+ 	}
++
+ 	page := Page{Items: items, HasMore: hasMore}
+ 	if hasMore {
+ 		page.NextCursor = cursor.Encode(cursor.TripleOf(items))
+ 	}
++	if cursorStr == "" {
++		raw, err := json.Marshal(cachedPage{Epoch: s.epoch.Load(), AtMS: s.now(), Page: page})
++		if err == nil {
++			s.st.CacheSet(key, raw)
++			s.rememberKey(key)
++		}
++	}
+ 	return page, nil
+ }
+ 
+@@ -132,7 +290,7 @@ func (s *Service) Retract(postID int64) error {
+ 	if err := s.st.PutTombstone(postID); err != nil {
+ 		return err
+ 	}
+-	s.epoch.Add(1)
++	s.invalidateCache()
+ 	return nil
+ }
+ 
+@@ -140,15 +298,25 @@ func (s *Service) Retract(postID int64) error {
+ func (s *Service) SweepArchive(nowMS int64) (int, error) {
+ 	cutoffBucket := (nowMS - model.ArchiveAgeMS) / model.BucketMS
+ 	total := 0
+-	for _, u := range s.st.Users() {
++	users := s.st.Users()
++	if ink, ok := s.st.(interface{ InboxKeys() []int64 }); ok {
++		seen := make(map[int64]struct{}, len(users))
++		for _, u := range users {
++			seen[u] = struct{}{}
++		}
++		for _, u := range ink.InboxKeys() {
++			if _, ok := seen[u]; !ok {
++				users = append(users, u)
++			}
++		}
++	}
++	for _, u := range users {
+ 		n, err := s.st.ArchiveMove(u, cutoffBucket)
+ 		if err != nil {
+ 			return total, err
+ 		}
+ 		total += n
+ 	}
++	s.invalidateCache()
+ 	return total, nil
+ }
+-
+-// ErrNotImplemented is returned by incomplete paths.
+-var ErrNotImplemented = errors.New("feed: not implemented")
+diff --git a/feed/feed_test.go b/feed/feed_test.go
+new file mode 100755
+index 0000000..03452f6
+--- /dev/null
++++ b/feed/feed_test.go
+@@ -0,0 +1,184 @@
++package feed
++
++import (
++	"fmt"
++	"testing"
++
++	"belfry/cursor"
++	"belfry/model"
++	"belfry/store"
++)
++
++func TestTimelineMergeRetractDedupAndArchive(t *testing.T) {
++	st := store.NewMem()
++	nowMS := int64(200 * 24 * 3600 * 1000)
++	clock := nowMS
++	svc := New(st, func() int64 { return clock })
++
++	head := int64(1)
++	for u := int64(10); u < 10+model.HeadThreshold; u++ {
++		_ = st.Follow(u, head)
++	}
++	_ = st.Follow(10, head) // ensure user 10 exists in follows
++	user := int64(10)
++	norm := int64(2)
++	_ = st.Follow(user, norm)
++
++	// 30 normal posts (push to inbox), 15 head posts (outbox)
++	id := int64(1)
++	baseTime := nowMS - model.ArchiveAgeMS - 10*3600000 // old -> archivable
++	for i := 0; i < 30; i++ {
++		_ = svc.Publish(model.Post{ID: id, AuthorID: norm, CreatedAt: baseTime + int64(i)*60000, Body: fmt.Sprintf("n%d", id)})
++		id++
++	}
++	for i := 0; i < 15; i++ {
++		_ = svc.Publish(model.Post{ID: id, AuthorID: head, CreatedAt: baseTime + int64(i*2)*60000, Body: fmt.Sprintf("h%d", id)})
++		id++
++	}
++	// Duplicate delivery of a normal post
++	_ = svc.Publish(model.Post{ID: 5, AuthorID: norm, CreatedAt: baseTime + 4*60000, Body: "dup"})
++
++	// Archive sweep: all inbox rows older than nowMS - 90d move to archive
++	moved, err := svc.SweepArchive(nowMS)
++	if err != nil || moved != 30 {
++		t.Fatalf("moved=%d err=%v, want 30", moved, err)
++	}
++	// Retract a head post (lives only in outbox) and a normal archived post
++	_ = svc.Retract(20)
++	_ = svc.Retract(33) // check id 33 is one of head posts
++
++	st.ResetStats()
++	seen := map[int64]bool{}
++	var got []int64
++	cur := ""
++	for p := 0; p < 10; p++ {
++		pg, err := svc.Timeline(user, cur)
++		if err != nil {
++			t.Fatal(err)
++		}
++		for _, it := range pg.Items {
++			if seen[it.PostID] {
++				t.Fatalf("duplicate post %d across pages", it.PostID)
++			}
++			seen[it.PostID] = true
++			got = append(got, it.PostID)
++		}
++		if !pg.HasMore {
++			break
++		}
++		cur = pg.NextCursor
++	}
++	// 45 unique posts published, 2 retracted -> 43 expected
++	if len(got) != 43 {
++		t.Fatalf("got %d unique items, want 43: %v", len(got), got)
++	}
++	for i := 1; i < len(got); i++ {
++		// newer CreatedAt first except posts sharing timestamp where larger post id first
++		if got[i-1] == got[i] {
++			t.Fatalf("unsorted adjacent ids %v", got)
++		}
++	}
++	if seen[20] || seen[33] {
++		t.Fatalf("tombstoned post present in timeline")
++	}
++	st1 := st.Stats()
++	if st1.UnboundedReads != 0 || st1.ArchiveRowsLoaded != 0 || st1.TableReads > int64(10*model.MaxReadsPerPage) {
++		t.Fatalf("recall stats violation: %+v", st1)
++	}
++}
++
++func TestCursorAndCacheIsolationTTLInvalidation(t *testing.T) {
++	st := store.NewMem()
++	clock := int64(1000000)
++	svc := New(st, func() int64 { return clock })
++	u1, u2 := int64(1), int64(2)
++	_ = st.Follow(u1, 100)
++	_ = st.Follow(u2, 101)
++	for i := 1; i <= 60; i++ {
++		_ = svc.Publish(model.Post{ID: int64(i), AuthorID: 100, CreatedAt: int64(1700000000000 + i*3600000), Body: "a"})
++	}
++	_ = svc.Publish(model.Post{ID: 500, AuthorID: 101, CreatedAt: 1800000000000, Body: "b"})
++
++	p1a, err := svc.Timeline(u1, "")
++	if err != nil || len(p1a.Items) != model.PageSize {
++		t.Fatalf("page1a err=%v len=%d", err, len(p1a.Items))
++	}
++	st.ResetStats()
++	// Deep page must not touch hot cache
++	p2a, err := svc.Timeline(u1, p1a.NextCursor)
++	if err != nil || len(p2a.Items) == 0 || p2a.Items[0].PostID == p1a.Items[0].PostID {
++		t.Fatalf("page2a wrong: %+v err=%v", p2a, err)
++	}
++	if got := st.Stats().CacheGets; got != 0 {
++		t.Fatalf("deep page caused CacheGet = %d", got)
++	}
++	// User 2 first page must not share u1's cache entry
++	p1b, err := svc.Timeline(u2, "")
++	if err != nil || len(p1b.Items) != 1 || p1b.Items[0].PostID != 500 {
++		t.Fatalf("user2 page1 cross-contaminated: %+v err=%v", p1b, err)
++	}
++	// Cache hit for u1 page 1 (epoch still valid)
++	beforeReads := st.Stats().TableReads
++	hit, err := svc.Timeline(u1, "")
++	if err != nil || len(hit.Items) != model.PageSize || hit.Items[0].PostID != p1a.Items[0].PostID {
++		t.Fatalf("cache hit wrong: %+v err=%v", hit, err)
++	}
++	if afterReads := st.Stats().TableReads; afterReads != beforeReads {
++		t.Fatalf("cache hit performed table reads: %d -> %d", beforeReads, afterReads)
++	}
++	// Publish invalidates cache
++	_ = svc.Publish(model.Post{ID: 999, AuthorID: 100, CreatedAt: 1900000000000, Body: "new"})
++	fresh, err := svc.Timeline(u1, "")
++	if err != nil || fresh.Items[0].PostID != 999 {
++		t.Fatalf("Publish did not invalidate cache: %+v err=%v", fresh, err)
++	}
++	// Retract invalidates cache
++	_ = svc.Retract(999)
++	afterRet, err := svc.Timeline(u1, "")
++	if err != nil || afterRet.Items[0].PostID == 999 {
++		t.Fatalf("Retract did not invalidate cache: %+v err=%v", afterRet, err)
++	}
++	// TTL expiry: inject clock forward beyond TTLMS
++	clock += model.TTLMS + 1000
++	if _, err := svc.Timeline(u1, ""); err != nil {
++		t.Fatal(err)
++	}
++	// Malformed cursor rejected
++	if _, err := svc.Timeline(u1, "not-a-cursor"); err == nil {
++		t.Fatalf("expected malformed cursor error")
++	}
++	// Check cursor.TripleOf encode round-trip
++	tr := cursor.TripleOf(afterRet.Items)
++	tok := cursor.Encode(tr)
++	dec, err := cursor.Decode(tok)
++	if err != nil || dec.Bucket != tr.Bucket || dec.PostID != tr.PostID || dec.Rank != tr.Rank {
++		t.Fatalf("triple roundtrip failed: %+v %+v %v", tr, dec, err)
++	}
++}
++
++func TestSweepArchiveRecall(t *testing.T) {
++	st := store.NewMem()
++	nowMS := int64(1000 * 24 * 3600 * 1000)
++	svc := New(st, func() int64 { return nowMS })
++	_ = st.Follow(7, 8)
++	oldTime := nowMS - model.ArchiveAgeMS - 2*model.BucketMS
++	for i := int64(1); i <= 25; i++ {
++		_ = svc.Publish(model.Post{ID: i, AuthorID: 8, CreatedAt: oldTime + i*1000, Body: "old"})
++	}
++	n, err := svc.SweepArchive(nowMS)
++	if err != nil || n != 25 {
++		t.Fatalf("SweepArchive moved=%d err=%v, want 25", n, err)
++	}
++	if st.ArchiveCount(7) != 25 || st.InboxCount(7) != 0 {
++		t.Fatalf("archive/inbox counts wrong: arch=%d inbox=%d", st.ArchiveCount(7), st.InboxCount(7))
++	}
++	st.ResetStats()
++	pg, err := svc.Timeline(7, "")
++	if err != nil || len(pg.Items) != model.PageSize {
++		t.Fatalf("archive timeline page wrong: len=%d err=%v", len(pg.Items), err)
++	}
++	s := st.Stats()
++	if s.UnboundedReads != 0 || s.ArchiveRowsLoaded != 0 {
++		t.Fatalf("unbounded archive load: %+v", s)
++	}
++}

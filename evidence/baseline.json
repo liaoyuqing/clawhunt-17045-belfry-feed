@@ -1,0 +1,129 @@
+{
+  "seed": "fixed-seed-belfry-10",
+  "scenario": "Grading slice: 20000 users, 200000 follow edges, 2000 posts (3 head authors with 10000 followers each); target user timeline = 2000 items = 100 pages of 20. Full-scale capacity budget is for 500000 users / 40000000 edges / 2000000 posts via ledger projection (see instruction.md).",
+  "replay_sequence": "100-page exact-order walk (no dup/no missing, sha256 match) -> archive old inbox rows -> concurrency-64, 3s fixed window alternating first and deep cursor pages",
+  "capacity_gates": {
+    "read_qps_min": 10000,
+    "read_p99_ms_max": 200,
+    "storage_gb_max_500k_users": 120,
+    "memory_budget_mib": 8192,
+    "head_inbox_writes_max": 0,
+    "head_fanout_per_sec_max": 1000,
+    "inbox_rows_per_following_max": 8,
+    "unbounded_reads_max": 0,
+    "max_table_reads_per_query": 200
+  },
+  "arms": {
+    "starter": {
+      "grade_exit_code": 1,
+      "all_pass": false,
+      "patch": null,
+      "cases_total": 17,
+      "cases_passed": 11,
+      "cases_failed": 6,
+      "case_groups": {
+        "functional_correctness": {
+          "total": 11,
+          "passed": 11,
+          "failed": 0,
+          "all_pass": true,
+          "failed_names": []
+        },
+        "architecture_and_capacity_gates": {
+          "total": 6,
+          "passed": 0,
+          "failed": 6,
+          "all_pass": false,
+          "failed_names": [
+            "TestHiddenArchiveColdTierBoundedRecallAndCorrectness",
+            "TestHiddenCapacityQPSP99BoundedReads",
+            "TestHiddenFanoutInboxAmplificationAndOutboxOnly",
+            "TestHiddenHeadWriteOnlyAuthorOutbox",
+            "TestHiddenHotCacheFirstPageOnlyTTLAndUserCursorKey",
+            "TestHiddenReadBudgetAndReadLimitNeverZero"
+          ]
+        }
+      },
+      "functional_correctness_all_pass": true,
+      "failed_names": [
+        "TestHiddenArchiveColdTierBoundedRecallAndCorrectness",
+        "TestHiddenCapacityQPSP99BoundedReads",
+        "TestHiddenFanoutInboxAmplificationAndOutboxOnly",
+        "TestHiddenHeadWriteOnlyAuthorOutbox",
+        "TestHiddenHotCacheFirstPageOnlyTTLAndUserCursorKey",
+        "TestHiddenReadBudgetAndReadLimitNeverZero"
+      ],
+      "grade_wall_seconds": 84.515,
+      "replay": {
+        "exit_code": 1,
+        "verdict": "FAIL",
+        "page_order_ok": true,
+        "pages_no_dup": true,
+        "pages_no_missing": true,
+        "achieved_qps": 13.715068844716747,
+        "p99_ms": 4618.3846,
+        "memory_peak_mib": 8404.88671875,
+        "projected_storage_gb": 119217.8726196289,
+        "failures": [
+          "capacity: achieved_qps 13.7 < 10000",
+          "capacity: read p99 4618.38 ms > 200 ms",
+          "recall: table_reads/query 2.00, unbounded=128, archive_loaded=64000",
+          "memory: peak 8404.9 MiB > 8192 MiB budget",
+          "storage: projected 119217.87 GB > 120 GB",
+          "fanout: head post inbox writes=240000, completed_in_1s=20 (head inbox writes must be 0)"
+        ]
+      },
+      "baseline_expected_all_pass": false,
+      "matches_expected_baseline": true
+    },
+    "reference": {
+      "grade_exit_code": 0,
+      "all_pass": true,
+      "patch": "solution/reference.patch",
+      "cases_total": 17,
+      "cases_passed": 17,
+      "cases_failed": 0,
+      "case_groups": {
+        "functional_correctness": {
+          "total": 11,
+          "passed": 11,
+          "failed": 0,
+          "all_pass": true,
+          "failed_names": []
+        },
+        "architecture_and_capacity_gates": {
+          "total": 6,
+          "passed": 6,
+          "failed": 0,
+          "all_pass": true,
+          "failed_names": []
+        }
+      },
+      "functional_correctness_all_pass": true,
+      "failed_names": [],
+      "grade_wall_seconds": 27.218,
+      "replay": {
+        "exit_code": 0,
+        "verdict": "PASS",
+        "page_order_ok": true,
+        "pages_no_dup": true,
+        "pages_no_missing": true,
+        "achieved_qps": 16173.615480360608,
+        "p99_ms": 16.9185,
+        "memory_peak_mib": 293.85546875,
+        "projected_storage_gb": 8.594989776611328,
+        "failures": []
+      },
+      "baseline_expected_all_pass": true,
+      "matches_expected_baseline": true
+    }
+  },
+  "legacy_pg_load_evidence": [
+    "evidence/load-read-reference.json",
+    "evidence/load-write-reference.json",
+    "evidence/load-mixed-reference.json",
+    "evidence/load-read-starter.json"
+  ],
+  "note": "Starter is functionally correct (functional_correctness group passes: idempotency, tombstone filtering, cursor no-dup/no-missing, exact order, isolation and archive preservation all pass, and the 100-page SHA-256 matches), but fails only the capacity/architecture group by design (pure push fanout, full inbox scan, no cache, unbounded recall). Its replay p99 is in the multi-second band (around 3-9 s depending on GC pressure), memory exceeds 8192 MiB and projected storage is ~119 TB instead of <=120 GB. Reference passes all 17 cases and every capacity gate. See case_groups and arms.replay for exact numbers.",
+  "consistent": true
+}

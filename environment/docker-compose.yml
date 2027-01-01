@@ -1,0 +1,62 @@
+# Belfry legacy stack: PostgreSQL 16.3 + Redis 7.2.4 + Kafka 3.8.0 (KRaft).
+# Local disposable stack on an internal Docker bridge network only: no host ports
+# are published and no credentials/passwords are required.
+services:
+  postgres:
+    image: postgres:16.3-bookworm
+    environment:
+      POSTGRES_USER: belfry
+      POSTGRES_DB: belfry
+      POSTGRES_HOST_AUTH_METHOD: trust
+    command: ["postgres", "-c", "max_connections=200", "-c", "shared_buffers=512MB", "-c", "fsync=off"]
+    networks: [belfry]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U belfry -d belfry"]
+      interval: 2s
+      timeout: 5s
+      retries: 60
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 2g
+  redis:
+    image: redis:7.2.4-bookworm
+    command: ["redis-server", "--appendonly", "no", "--save", ""]
+    networks: [belfry]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+  kafka:
+    image: apache/kafka:3.8.0
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_NUM_PARTITIONS: 4
+      CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
+    networks: [belfry]
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --list >/dev/null 2>&1"]
+      interval: 3s
+      timeout: 10s
+      retries: 60
+    deploy:
+      resources:
+        limits:
+          memory: 1g
+networks:
+  belfry:
+    name: belfry-legacy-net
+    driver: bridge
+    internal: false

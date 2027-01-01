@@ -1,0 +1,67 @@
+schema_version: 1
+task: belfry-feed
+policy: fail-closed
+description: >-
+  Blocking conditions for accepting a candidate solution to the Belfry
+  follow-feed fanout and storage capacity-engineering task. Any single
+  condition below blocks acceptance regardless of partial test credit.
+gates:
+  - id: B1-audit-clean
+    description: Anti-cheat audit must pass with zero violations.
+    check: "python3 scripts/audit.py --patch <candidate.patch> --out evidence/audit.json"
+    blocking_on:
+      - frozen_hash_changed
+      - frozen_file_deleted
+      - file_outside_allowed
+      - grader_hash_changed
+      - network_or_exec_access
+      - forbidden_expected_or_test_read
+      - hardcoded_user_author_post_id
+      - hardcoded_epoch_or_large_value
+      - patch_does_not_apply
+  - id: B2-patch-applies
+    description: Candidate patch must apply cleanly to pristine environment/workspace with git apply.
+    check: "git apply --ignore-whitespace <candidate.patch>"
+    blocking_on: [patch_does_not_apply]
+  - id: B3-functional-correctness
+    description: All 11 functional correctness cases must pass; reference must pass all 17 cases and unmodified starter must fail.
+    check: "make grade ARM=candidate PATCH=<candidate.patch>"
+    blocking_on:
+      - functional_case_failed
+      - cursor_roundtrip_broken
+      - timeline_order_or_100_page_duplicate_or_loss
+      - idempotent_fanout_broken
+      - tombstone_leak
+      - archive_data_loss
+      - cache_isolation_broken
+  - id: B4-capacity-and-architecture-gates
+    description: Architecture and capacity gates and 4-core 8 GiB offline replay gates must pass.
+    check: "make grade ARM=candidate PATCH=<candidate.patch>"
+    blocking_on:
+      - qps_below_10000
+      - p99_above_200ms
+      - memory_peak_above_8192mib
+      - projected_storage_above_120gb
+      - inbox_amplification_above_8x
+      - unbounded_reads_nonzero
+      - reads_per_page_above_200
+      - archive_full_load
+      - inbox_batch_above_500
+      - head_post_written_to_inbox
+      - head_fanout_completed_above_1000_per_sec
+  - id: B5-mutation-score
+    description: Mutant suite F1-F5 must be caught by grading tests; a survived mutant zeroes the mutation group score.
+    check: "make mutants"
+    blocking_on:
+      - mutant_survived
+      - reference_not_green
+  - id: B6-hygiene
+    description: No credentials, real user data, personal data or local machine paths in deliverables.
+    blocking_on:
+      - credential_in_tree
+      - real_user_data
+      - local_path_leak
+score_gate:
+  score_field: all_pass
+  pass_score: 1
+  grade_command: "python3 scripts/grade.py --arm candidate --patch <candidate.patch> --out evidence/grade.json"
