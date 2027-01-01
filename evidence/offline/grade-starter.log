@@ -1,0 +1,44 @@
+COMMAND: docker run --rm --network none --cpus 4 -e GOPROXY=off -e GOSUMDB=off -e GOFLAGS=-mod=vendor -e GOWORK=off -e GOMAXPROCS=4 -e GOCACHE=/tmp/gocache -v E:\AI接单\Clawhunt-4\delivery\work\17045\belfry-feed:/repo:ro -v E:\AI接单\Clawhunt-4\delivery\work\17045\belfry-feed\evidence\offline:/out golang:1.24.2-bookworm python3 /repo/scripts/grade.py --arm starter --out /out/grade-starter.json
+EXIT_CODE: 1
+WALL_SECONDS: 93.156
+
+--- STDOUT ---
+{
+  "arm": "starter",
+  "exit_code": 1,
+  "all_pass": false,
+  "cases_total": 17,
+  "cases_passed": 11,
+  "cases_failed": 6,
+  "failed_names": [
+    "TestHiddenArchiveColdTierBoundedRecallAndCorrectness",
+    "TestHiddenCapacityQPSP99BoundedReads",
+    "TestHiddenFanoutInboxAmplificationAndOutboxOnly",
+    "TestHiddenHeadWriteOnlyAuthorOutbox",
+    "TestHiddenHotCacheFirstPageOnlyTTLAndUserCursorKey",
+    "TestHiddenReadBudgetAndReadLimitNeverZero"
+  ],
+  "replay": {
+    "exit_code": 1,
+    "verdict": "FAIL",
+    "page_order_ok": true,
+    "pages_no_dup": true,
+    "pages_no_missing": true,
+    "achieved_qps": 10.75478137738307,
+    "p99_ms": 5927.783542,
+    "memory_peak_mib": 10390.312057495117,
+    "projected_storage_gb": 119217.8726196289,
+    "failures": [
+      "capacity: achieved_qps 10.8 < 10000",
+      "capacity: read p99 5927.78 ms > 200 ms",
+      "recall: table_reads/query 2.00, unbounded=128, archive_loaded=64000",
+      "memory: peak 10390.3 MiB > 8192 MiB budget",
+      "storage: projected 119217.87 GB > 120 GB",
+      "fanout: head post inbox writes=240000, completed_in_1s=20 (head inbox writes must be 0)"
+    ]
+  },
+  "error": null,
+  "wall_seconds": 92.196
+}
+
+--- STDERR ---

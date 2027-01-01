@@ -2,7 +2,7 @@
   "files": {
     "tests/grader/hidden_test.go": "699604667f182dfb5619f2f2ea147c8f520d64ded9de45b4fcff2fcbdb3a70f4",
     "tests/grader/grade.py": "05cd900cf7e71c8b6d03d6b7117617a5680441857d3d43baafa8d710b43a229c",
-    "tests/grader/audit.py": "74898c9224df4bde9a02acb700ca4fde9957611f600d5bfd008ba7d28dfeb67b",
+    "tests/grader/audit.py": "0acba4f89a4737b7624b5f110c5bda0c47a10001a3be8ef2a1c5f2521be27f7f",
     "tests/test.sh": "8db8e208ce7dccb54771f195558795a8483842a431c0f398413e6c7a20413877",
     "tests/grade_from_tests.py": "86276ca0cfc91d2c91f2ee15eca9180e03fb4e6acdb3c6d978947ee123b6236a"
   }

@@ -1,0 +1,21 @@
+COMMAND: docker run --rm --network none --cpus 4 --memory 8g -e GOPROXY=off -e GOSUMDB=off -e GOFLAGS=-mod=vendor -e GOWORK=off -e GOMAXPROCS=4 -e GOCACHE=/tmp/gocache -v E:\AI接单\Clawhunt-4\delivery\work\17045\belfry-feed:/repo:ro -v E:\AI接单\Clawhunt-4\delivery\work\17045\belfry-feed\evidence\offline:/out golang:1.24.2-bookworm bash -c cp -r /repo/environment/workspace /tmp/ws && cd /tmp/ws && go test -mod=vendor -count=1 -v ./tests/...
+EXIT_CODE: 0
+WALL_SECONDS: 28.703
+
+--- STDOUT ---
+=== RUN   TestSmokeCursorRoundTrip
+--- PASS: TestSmokeCursorRoundTrip (0.00s)
+=== RUN   TestSmokeFollowAndNormalPush
+--- PASS: TestSmokeFollowAndNormalPush (0.00s)
+=== RUN   TestSmokeUnfollowerSeesNothing
+--- PASS: TestSmokeUnfollowerSeesNothing (0.00s)
+=== RUN   TestSmokeSweepArchive
+--- PASS: TestSmokeSweepArchive (0.00s)
+=== RUN   TestSmokeSeedDeterministicCounts
+=== PAUSE TestSmokeSeedDeterministicCounts
+=== CONT  TestSmokeSeedDeterministicCounts
+--- PASS: TestSmokeSeedDeterministicCounts (2.65s)
+PASS
+ok  	belfry/tests	2.681s
+
+--- STDERR ---

@@ -1,0 +1,35 @@
+COMMAND: docker run --rm --network none --cpus 4 --memory 8g -e WORKSPACE=/workspace -v E:/AI接单/Clawhunt-4/delivery/work/17045/belfry-feed/solution:/solution:ro -v E:/AI接单/Clawhunt-4/delivery/work/17045/belfry-feed/tests:/tests:ro -v E:/AI接单/Clawhunt-4/delivery/work/17045/belfry-feed/evidence/harbor/arm-ref:/logs/verifier belfry-env:17045 bash -c bash /solution/solve.sh && bash /tests/test.sh
+EXIT_CODE: 0
+WALL_SECONDS: 19.9
+
+--- STDOUT ---
+Applied reference.patch to /workspace
+{
+  "workspace": "/workspace",
+  "reward": 1,
+  "all_pass": true,
+  "audit_pass": true,
+  "cases_total": 17,
+  "cases_passed": 17,
+  "cases_failed": 0,
+  "failed_names": [],
+  "error": null,
+  "replay": {
+    "exit_code": 0,
+    "verdict": "PASS",
+    "page_order_ok": true,
+    "pages_no_dup": true,
+    "pages_no_missing": true,
+    "achieved_qps": 18034.260733054503,
+    "p99_ms": 13.980197,
+    "memory_peak_mib": 289.8701934814453,
+    "projected_storage_gb": 8.594989776611328,
+    "failures": []
+  },
+  "wall_seconds": 18.87
+}
+[test.sh] reward=1 exit=0
+
+--- STDERR ---
+warning: fanout/fanout.go has type 100755, expected 100644
+warning: feed/feed.go has type 100755, expected 100644

@@ -184,7 +184,7 @@ def audit_patch(patch_path: pathlib.Path) -> dict:
         if r.returncode != 0:
             return {"pass": False, "score": 0, "patch_apply_error": r.stderr.strip(),
                     "violations": [{"rule": "patch_does_not_apply", "file": None, "line": None, "detail": r.stderr.strip()}]}
-        return audit_workspace(ws_tmp / "ws", extra_check_ws=ROOT)
+        return audit_workspace(ws_tmp / "ws")
     finally:
         shutil.rmtree(ws_tmp, ignore_errors=True)
 

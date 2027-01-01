@@ -1,0 +1,27 @@
+COMMAND: docker run --rm --network none --cpus 4 --memory 8g -e GOPROXY=off -e GOSUMDB=off -e GOFLAGS=-mod=vendor -e GOWORK=off -e GOMAXPROCS=4 -e GOCACHE=/tmp/gocache -v E:\AI接单\Clawhunt-4\delivery\work\17045\belfry-feed:/repo:ro -v E:\AI接单\Clawhunt-4\delivery\work\17045\belfry-feed\evidence\offline:/out golang:1.24.2-bookworm python3 /repo/scripts/grade.py --arm starter --out /out/grade-starter-8g.json
+EXIT_CODE: 1
+WALL_SECONDS: 95.078
+
+--- STDOUT ---
+{
+  "arm": "starter",
+  "exit_code": 1,
+  "all_pass": false,
+  "cases_total": 13,
+  "cases_passed": 10,
+  "cases_failed": 3,
+  "failed_names": [
+    "TestHiddenArchiveColdTierBoundedRecallAndCorrectness",
+    "TestHiddenHeadWriteOnlyAuthorOutbox",
+    "TestHiddenHotCacheFirstPageOnlyTTLAndUserCursorKey"
+  ],
+  "replay": {
+    "exit_code": -9,
+    "verdict": "ERROR",
+    "stderr_tail": ""
+  },
+  "error": null,
+  "wall_seconds": 94.168
+}
+
+--- STDERR ---
